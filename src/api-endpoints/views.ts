@@ -346,11 +346,14 @@ type FormulaNumberSubGroupByResponse = {
   type: "number"
   // Sort order for groups (ascending or descending only).
   sort: GroupSortResponse
+  // How numbers are grouped. "unique" puts each value in its own group. "range" puts
+  // values in buckets set by range_start, range_end, and range_size.
+  group_by?: "unique" | "range"
   // Start of the range for number grouping buckets.
   range_start?: number
   // End of the range for number grouping buckets.
   range_end?: number
-  // Size of each bucket in number grouping.
+  // Size of each bucket in number grouping. Always greater than 0.
   range_size?: number
 }
 
@@ -377,6 +380,8 @@ type GalleryViewConfigResponse = {
   type: "gallery"
   // Properties to display on gallery cards.
   properties?: Array<ViewPropertyConfigResponse>
+  // Grouping configuration.
+  group_by?: GroupByConfigResponse
   // Card cover/preview image configuration.
   cover?: CoverConfigResponse
   // Cover image size.
@@ -411,6 +416,8 @@ type ListViewConfigResponse = {
   type: "list"
   // Properties to display in list items.
   properties?: Array<ViewPropertyConfigResponse>
+  // Grouping configuration.
+  group_by?: GroupByConfigResponse
 }
 
 type MapViewConfigResponse = {
@@ -437,11 +444,14 @@ type NumberGroupByConfigResponse = {
   property_name?: string
   // Whether to hide groups that have no items.
   hide_empty_groups?: boolean
+  // How numbers are grouped. "unique" puts each value in its own group. "range" puts
+  // values in buckets set by range_start, range_end, and range_size.
+  group_by?: "unique" | "range"
   // Start of the range for number grouping buckets.
   range_start?: number
   // End of the range for number grouping buckets.
   range_end?: number
-  // Size of each bucket in number grouping.
+  // Size of each bucket in number grouping. Always greater than 0.
   range_size?: number
 }
 
@@ -567,7 +577,8 @@ type TableViewConfigResponse = {
   subtasks?: SubtaskConfigResponse
   // Whether to wrap cell content by default.
   wrap_cells?: boolean
-  // Index of the last frozen column. Columns up to and including this index are frozen.
+  // Index of the last frozen column. Columns up to and including this index are frozen. -1
+  // means no columns are frozen.
   frozen_column_index?: number
   // Whether to show vertical lines between columns.
   show_vertical_lines?: boolean
@@ -621,6 +632,8 @@ type TimelineViewConfigResponse = {
   end_date_property_name?: string
   // Properties to display on timeline items.
   properties?: Array<ViewPropertyConfigResponse>
+  // Grouping configuration.
+  group_by?: GroupByConfigResponse
   // Whether to show the table panel alongside the timeline.
   show_table?: boolean
   // Properties to display in the table panel (when show_table is true).

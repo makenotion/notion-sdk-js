@@ -436,15 +436,15 @@ type CreatePageBodyParameters = {
   children?: Array<BlockObjectRequest>
   // Page content as Markdown, in the syntax set by `markdown_version`: Notion-flavored
   // Markdown (`v2`, recommended) or enhanced markdown (`v1`, deprecated, the default on
-  // current Notion-Versions). Mutually exclusive with content/children.
+  // `2026-03-11` and older). Mutually exclusive with content/children.
   markdown?: string
   // Set to true to receive an async_task response for markdown page creation. Only
   // supported when markdown is provided.
   allow_async?: boolean
   // The Markdown syntax to use. `v2` is [Notion-flavored
   // Markdown](/guides/data-apis/notion-flavored-markdown) and is recommended. `v1` is
-  // enhanced markdown. It's deprecated. It's the default on current Notion-Versions. The
-  // next Notion-Version rejects `v1` with a `400` `validation_error`.
+  // enhanced markdown. It's deprecated. It's the default on `2026-03-11` and older. On
+  // `2026-12-01`, `v2` is the default and `v1` returns a `400` `validation_error`.
   markdown_version?: "v1" | "v2"
   template?:
     | { type: "none" }
@@ -672,8 +672,8 @@ type GetPageMarkdownQueryParameters = {
   include_transcript?: boolean
   // The Markdown syntax to use. `v2` is [Notion-flavored
   // Markdown](/guides/data-apis/notion-flavored-markdown) and is recommended. `v1` is
-  // enhanced markdown. It's deprecated. It's the default on current Notion-Versions. The
-  // next Notion-Version rejects `v1` with a `400` `validation_error`.
+  // enhanced markdown. It's deprecated. It's the default on `2026-03-11` and older. On
+  // `2026-12-01`, `v2` is the default and `v1` returns a `400` `validation_error`.
   markdown_version?: "v1" | "v2"
 }
 
@@ -707,8 +707,8 @@ type UpdatePageMarkdownBodyParameters = {
   allow_async?: boolean
   // The Markdown syntax to use. `v2` is [Notion-flavored
   // Markdown](/guides/data-apis/notion-flavored-markdown) and is recommended. `v1` is
-  // enhanced markdown. It's deprecated. It's the default on current Notion-Versions. The
-  // next Notion-Version rejects `v1` with a `400` `validation_error`.
+  // enhanced markdown. It's deprecated. It's the default on `2026-03-11` and older. On
+  // `2026-12-01`, `v2` is the default and `v1` returns a `400` `validation_error`.
   markdown_version?: "v1" | "v2"
 } & (
   | {
@@ -718,7 +718,7 @@ type UpdatePageMarkdownBodyParameters = {
       insert_content: {
         // The Markdown content to insert into the page, in the syntax set by `markdown_version`:
         // Notion-flavored Markdown (`v2`, recommended) or enhanced markdown (`v1`, deprecated,
-        // the default on current Notion-Versions).
+        // the default on `2026-03-11` and older).
         content: string
         /** @deprecated */
 
@@ -773,7 +773,7 @@ type UpdatePageMarkdownBodyParameters = {
       replace_content_range: {
         // The new Markdown content to replace the matched range, in the syntax set by
         // `markdown_version`: Notion-flavored Markdown (`v2`, recommended) or enhanced markdown
-        // (`v1`, deprecated, the default on current Notion-Versions).
+        // (`v1`, deprecated, the default on `2026-03-11` and older).
         content: string
         // Selection of existing content to replace, using the ellipsis format ("start text...end
         // text").
@@ -813,7 +813,7 @@ type UpdatePageMarkdownBodyParameters = {
       replace_content: {
         // The new Markdown content to replace the entire page content, in the syntax set by
         // `markdown_version`: Notion-flavored Markdown (`v2`, recommended) or enhanced markdown
-        // (`v1`, deprecated, the default on current Notion-Versions).
+        // (`v1`, deprecated, the default on `2026-03-11` and older).
         new_str: string
         // Set to true to allow the operation to delete child pages or databases. Defaults to
         // false.

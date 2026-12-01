@@ -35,7 +35,7 @@ export type BaseWebhookPayload = {
   // The delivery attempt number (1-8) of the current event delivery.
   attempt_number: number
   // The Notion API version that was used to render this webhook event's shape.
-  api_version: "2022-06-28" | "2025-09-03" | "2026-03-11"
+  api_version: "2022-06-28" | "2025-09-03" | "2026-03-11" | "2026-12-01"
   // The users or bots who own the bot connection to the `integration_id` and have access
   // to the webhook's `entity`. Only present for public integrations.
   accessible_by?: Array<
@@ -394,6 +394,18 @@ export type PageLockedWebhookPayload = BaseWebhookPayload & {
 export type PageMovedWebhookPayload = BaseWebhookPayload & {
   // Always `page.moved`
   type: "page.moved"
+  // The object that triggered the event.
+  entity: WebhookPageEntity
+  // Additional event-specific data.
+  data: {
+    // The parent of the entity that triggered the event.
+    parent: WebhookParentBlock
+  }
+}
+
+export type PagePermissionsUpdatedWebhookPayload = BaseWebhookPayload & {
+  // Always `page.permissions_updated`
+  type: "page.permissions_updated"
   // The object that triggered the event.
   entity: WebhookPageEntity
   // Additional event-specific data.
