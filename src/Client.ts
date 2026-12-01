@@ -40,8 +40,7 @@ import {
   type UpdatePageMarkdownParameters,
   type UpdatePageMarkdownResponse,
   updatePageMarkdown,
-  type OauthTokenResponse,
-  type OauthTokenParameters,
+  type OauthTokenParameters as GeneratedOauthTokenParameters,
   oauthToken,
   type OauthIntrospectResponse,
   type OauthIntrospectParameters,
@@ -88,6 +87,8 @@ import {
   JWT_BEARER_ASSERTION_TYPE,
   type OauthExchangeTokenParameters,
   type OauthExchangeTokenResponse,
+  type OauthTokenParameters,
+  type OauthTokenResponse,
   TOKEN_EXCHANGE_GRANT_TYPE,
 } from "./token-exchange"
 import {
@@ -1098,7 +1099,12 @@ export default class Client {
         path: oauthToken.path(),
         method: oauthToken.method,
         query: pick(args, oauthToken.queryParams),
-        body: pick(args, oauthToken.bodyParams),
+        // The generated body params also list the token exchange grant's
+        // fields, which these args leave out.
+        body: pick<
+          GeneratedOauthTokenParameters,
+          (typeof oauthToken.bodyParams)[number]
+        >(args, oauthToken.bodyParams),
         ...getOAuthRequestOptions(args),
       })
     },

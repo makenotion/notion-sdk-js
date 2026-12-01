@@ -7,7 +7,10 @@
  * Signing uses the global Web Crypto API provided by Node.js 22 and later.
  */
 
-import type { OauthTokenResponse } from "./api-endpoints"
+import type {
+  OauthTokenParameters as GeneratedOauthTokenParameters,
+  OauthTokenResponse as GeneratedOauthTokenResponse,
+} from "./api-endpoints"
 
 // cspell:ignore nocrypt topk
 
@@ -32,16 +35,23 @@ export type OauthExchangeTokenParameters = {
   subject_token: string
 }
 
-// TODO: Replace with the generated type once token exchange is in the public
-// API spec.
-export type OauthExchangeTokenResponse = Omit<
-  OauthTokenResponse,
-  "refresh_token"
-> & {
-  issued_token_type: typeof ACCESS_TOKEN_TYPE
-  /** Seconds until `access_token` expires. Left out when it never expires. */
-  expires_in?: number
-}
+export type OauthExchangeTokenResponse = Extract<
+  GeneratedOauthTokenResponse,
+  { issued_token_type: typeof ACCESS_TOKEN_TYPE }
+>
+
+// The generated types for `oauth/token` include the token exchange grant, but
+// `oauth.token` sends Basic auth, which Notion refuses on that grant, so it has
+// its own method. These keep `oauth.token`'s types as they were before the
+// grant: the generator also leaves `request_id` out of union responses.
+export type OauthTokenParameters = Exclude<
+  GeneratedOauthTokenParameters,
+  { grant_type: typeof TOKEN_EXCHANGE_GRANT_TYPE }
+>
+export type OauthTokenResponse = Exclude<
+  GeneratedOauthTokenResponse,
+  OauthExchangeTokenResponse
+> & { request_id?: string }
 
 const CLIENT_ASSERTION_LIFETIME_SECONDS = 60
 

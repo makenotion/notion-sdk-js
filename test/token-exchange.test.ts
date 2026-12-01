@@ -241,6 +241,38 @@ async function exportPem(privateKey: CryptoKey): Promise<string> {
   return `-----BEGIN PRIVATE KEY-----\n${lines.join("\n")}\n-----END PRIVATE KEY-----\n`
 }
 
+describe("oauth.token", () => {
+  // The generated response type also covers token exchange, which would make
+  // refresh_token possibly undefined and drop request_id for these callers.
+  it("keeps the authorization code grant's response type", async () => {
+    const mockFetch = createMockFetch()
+    mockFetch.mockResolvedValue(
+      mockResponse("success", {
+        body: {
+          ...exchangedToken,
+          issued_token_type: undefined,
+          expires_in: undefined,
+          refresh_token: "nrt_refresh_token",
+          request_id: "request-1",
+        },
+      })
+    )
+    const notion = new Client({ fetch: mockFetch })
+
+    const response = await notion.oauth.token({
+      client_id: CLIENT_ID,
+      client_secret: "secret",
+      grant_type: "authorization_code",
+      code: "code",
+    })
+
+    const refreshToken: string | null = response.refresh_token
+    const requestId: string | undefined = response.request_id
+    expect(refreshToken).toEqual("nrt_refresh_token")
+    expect(requestId).toEqual("request-1")
+  })
+})
+
 function sentRequest(
   mockFetch: jest.MockedFn<typeof fetch>,
   index = 0
