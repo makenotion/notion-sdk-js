@@ -83,6 +83,14 @@ import {
 } from "./api-endpoints/meeting-notes"
 import type { QueryMeetingNotesParameters } from "./meeting-notes"
 import {
+  ACCESS_TOKEN_TYPE,
+  createClientAssertion,
+  JWT_BEARER_ASSERTION_TYPE,
+  type OauthExchangeTokenParameters,
+  type OauthExchangeTokenResponse,
+  TOKEN_EXCHANGE_GRANT_TYPE,
+} from "./token-exchange"
+import {
   version as PACKAGE_VERSION,
   name as PACKAGE_NAME,
 } from "../package.json"
@@ -252,6 +260,17 @@ export default class Client {
   public async request<ResponseBody extends object>(
     args: RequestParameters
   ): Promise<ResponseBody> {
+    return this.sendRequest(args, { omitAuthorization: false })
+  }
+
+  /**
+   * Sends a request. `omitAuthorization` leaves out the Authorization header,
+   * even the client's own token, for requests that authenticate in the body.
+   */
+  private async sendRequest<ResponseBody extends object>(
+    args: RequestParameters,
+    options: { omitAuthorization: boolean }
+  ): Promise<ResponseBody> {
     const { path, method, query, body, formDataParams, auth } = args
 
     validateRequestPath(path)
@@ -265,6 +284,9 @@ export default class Client {
       auth,
       bodyAsJsonString
     )
+    if (options.omitAuthorization) {
+      delete headers["authorization"]
+    }
     const formData = this.buildFormData(formDataParams, headers)
 
     return this.executeWithRetry<ResponseBody>(
@@ -1079,6 +1101,41 @@ export default class Client {
         body: pick(args, oauthToken.bodyParams),
         ...getOAuthRequestOptions(args),
       })
+    },
+    /**
+     * Exchange an internal connection's API token for a new one
+     *
+     * The current token stays valid until the new one is first used, which
+     * revokes the current one. Store the new token before you use it.
+     */
+    exchangeToken: async (
+      args: OauthExchangeTokenParameters
+    ): Promise<OauthExchangeTokenResponse> => {
+      // The private key and token are as secret as a client secret.
+      this.assertTokenAllowedHere()
+      const path = oauthToken.path()
+      const client_assertion = await createClientAssertion({
+        clientId: args.client_id,
+        privateKey: args.private_key,
+        keyId: args.key_id,
+        audience: this.buildRequestUrl(path, undefined).toString(),
+      })
+      return this.sendRequest<OauthExchangeTokenResponse>(
+        {
+          path,
+          method: oauthToken.method,
+          body: {
+            grant_type: TOKEN_EXCHANGE_GRANT_TYPE,
+            subject_token: args.subject_token,
+            subject_token_type: ACCESS_TOKEN_TYPE,
+            client_assertion_type: JWT_BEARER_ASSERTION_TYPE,
+            client_assertion,
+          },
+        },
+        // A token from the client's `auth` option would be a second way to
+        // authenticate, and the server rejects a request that uses two.
+        { omitAuthorization: true }
+      )
     },
     /**
      * Introspect token

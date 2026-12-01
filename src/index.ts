@@ -345,6 +345,10 @@ export type {
 } from "./helpers"
 export { verifyWebhookSignature, signWebhookPayload } from "./webhooks"
 export type { VerifyWebhookSignatureArgs } from "./webhooks"
+export type {
+  OauthExchangeTokenParameters,
+  OauthExchangeTokenResponse,
+} from "./token-exchange"
 export type { QueryMeetingNotesResponse } from "./api-endpoints/meeting-notes"
 export type {
   QueryMeetingNotesParameters,
