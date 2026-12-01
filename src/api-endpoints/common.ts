@@ -756,7 +756,7 @@ type FormulaNumberSubGroupByRequest = {
   range_start?: number
   // End of the range for number grouping buckets.
   range_end?: number
-  // Size of each bucket in number grouping.
+  // Size of each bucket in number grouping. Must be greater than 0.
   range_size?: number
 }
 
@@ -1333,7 +1333,7 @@ type NumberGroupByConfigRequest = {
   range_start?: number
   // End of the range for number grouping buckets.
   range_end?: number
-  // Size of each bucket in number grouping.
+  // Size of each bucket in number grouping. Must be greater than 0.
   range_size?: number
 }
 
@@ -1391,7 +1391,7 @@ export type PageMarkdownResponse = {
   id: IdResponse
   // The page content as Markdown, in the syntax set by `markdown_version`: Notion-flavored
   // Markdown (`v2`, recommended) or enhanced markdown (`v1`, deprecated, the default on
-  // current Notion-Versions).
+  // `2026-03-11` and older).
   markdown: string
   // Whether the content was truncated due to exceeding the record count limit.
   truncated: boolean

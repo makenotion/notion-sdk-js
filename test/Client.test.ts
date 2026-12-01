@@ -234,6 +234,23 @@ describe("Notion SDK Client", () => {
     expect(JSON.parse(String(options?.body))).toEqual(body)
   })
 
+  it("sends archive_status in the data source query body", async () => {
+    const mockFetch = createMockFetch()
+    const notion = new Client({ fetch: mockFetch })
+
+    await notion.dataSources.query({
+      data_source_id: "tasks",
+      archive_status: "all",
+    })
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      "https://api.notion.com/v1/data_sources/tasks/query",
+      expect.objectContaining({
+        body: JSON.stringify({ archive_status: "all" }),
+      })
+    )
+  })
+
   it("sends status group filters with the beta header on just that query", async () => {
     const mockFetch = createMockFetch()
     const logger = jest.fn()

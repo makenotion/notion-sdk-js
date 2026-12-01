@@ -316,8 +316,8 @@ type CreateMeetingNotePageBodyParameters = {
   }
   // The Markdown syntax to use. `v2` is [Notion-flavored
   // Markdown](/guides/data-apis/notion-flavored-markdown) and is recommended. `v1` is
-  // enhanced markdown. It's deprecated. It's the default on current Notion-Versions. The
-  // next Notion-Version rejects `v1` with a `400` `validation_error`.
+  // enhanced markdown. It's deprecated. It's the default on `2026-03-11` and older. On
+  // `2026-12-01`, `v2` is the default and `v1` returns a `400` `validation_error`.
   markdown_version?: "v1" | "v2"
 }
 

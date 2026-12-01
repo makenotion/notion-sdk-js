@@ -346,11 +346,14 @@ type FormulaNumberSubGroupByResponse = {
   type: "number"
   // Sort order for groups (ascending or descending only).
   sort: GroupSortResponse
+  // How numbers are grouped. "unique" puts each value in its own group. "range" puts
+  // values in buckets set by range_start, range_end, and range_size.
+  group_by?: "unique" | "range"
   // Start of the range for number grouping buckets.
   range_start?: number
   // End of the range for number grouping buckets.
   range_end?: number
-  // Size of each bucket in number grouping.
+  // Size of each bucket in number grouping. Always greater than 0.
   range_size?: number
 }
 
@@ -441,11 +444,14 @@ type NumberGroupByConfigResponse = {
   property_name?: string
   // Whether to hide groups that have no items.
   hide_empty_groups?: boolean
+  // How numbers are grouped. "unique" puts each value in its own group. "range" puts
+  // values in buckets set by range_start, range_end, and range_size.
+  group_by?: "unique" | "range"
   // Start of the range for number grouping buckets.
   range_start?: number
   // End of the range for number grouping buckets.
   range_end?: number
-  // Size of each bucket in number grouping.
+  // Size of each bucket in number grouping. Always greater than 0.
   range_size?: number
 }
 
