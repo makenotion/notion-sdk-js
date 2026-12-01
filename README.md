@@ -79,7 +79,7 @@ const myPage = await notion.dataSources.query({
 
 ### Markdown versions
 
-Enhanced Markdown (`v1`) is deprecated. API versions through `2026-03-11` still default to `v1`. The next API version will default to `v2` and reject requests that specify `v1`. Notion plans to retire `v1` on older API versions about three months after that release.
+Enhanced Markdown (`v1`) is deprecated. On API version `2026-12-01`, Markdown endpoints default to `v2` and reject requests that set `markdown_version: "v1"`. API versions through `2026-03-11` still default to `v1`. Notion plans to retire `v1` on older API versions about three months after the `2026-12-01` release.
 
 Set `markdown_version: "v2"` on Markdown reads and writes now to test your integration before you upgrade. [Migrate to Notion-flavored Markdown](https://developers.notion.com/guides/data-apis/migrate-to-notion-flavored-markdown)
 
@@ -559,14 +559,26 @@ Older versions are not supported. SDK releases also have minimum recommended [No
 | v4.0.0 and above     | 2022-06-28                      |
 | v5.0.0 and above     | 2025-09-03                      |
 
-This SDK supports both `2025-09-03` and `2026-03-11` API versions. The default is `2025-09-03`. To use the newer version, pass it when constructing the client:
+This SDK supports the `2025-09-03`, `2026-03-11`, and `2026-12-01` API versions. The default is `2025-09-03`. To use a newer version, pass it when constructing the client:
 
 ```js
 const notion = new Client({
   auth: process.env.NOTION_TOKEN,
-  notionVersion: "2026-03-11",
+  notionVersion: "2026-12-01",
 })
 ```
+
+Key changes in `2026-12-01`:
+
+- `search` and `dataSources.query` return only each page's title property unless you pass `filter_properties`.
+- Status `equals` and `does_not_equal` filters match only option names. Use `group_equals` and `group_does_not_equal` to match a status group.
+- Markdown endpoints default to `markdown_version: "v2"` and reject `"v1"`.
+- `pages.updateMarkdown` rejects `replace_content_range`. Use `update_content` instead.
+- `insert_content.after` must match the start of one block. Use `position` with `after_content` instead.
+- A person's `name` is `null` when they have no name.
+- Writing more than one file or person to a property limited to one returns a `validation_error`.
+
+You can make each change on `2026-03-11` first, then switch the version. See the [upgrade guide](https://developers.notion.com/guides/get-started/upgrade-guide-2026-12-01).
 
 Key changes in `2026-03-11`:
 
