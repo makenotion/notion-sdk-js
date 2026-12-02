@@ -270,6 +270,12 @@ describe("oauth.token", () => {
     const requestId: string | undefined = response.request_id
     expect(refreshToken).toEqual("nrt_refresh_token")
     expect(requestId).toEqual("request-1")
+    // client_id goes only in Basic auth, as before token exchange.
+    const { headers, body } = sentRequest(mockFetch)
+    expect(body).toEqual({ grant_type: "authorization_code", code: "code" })
+    expect(headers).toMatchObject({
+      authorization: `Basic ${Buffer.from(`${CLIENT_ID}:secret`).toString("base64")}`,
+    })
   })
 })
 

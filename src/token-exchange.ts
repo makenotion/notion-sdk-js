@@ -7,9 +7,10 @@
  * Signing uses the global Web Crypto API provided by Node.js 22 and later.
  */
 
-import type {
-  OauthTokenParameters as GeneratedOauthTokenParameters,
-  OauthTokenResponse as GeneratedOauthTokenResponse,
+import {
+  type OauthTokenParameters as GeneratedOauthTokenParameters,
+  type OauthTokenResponse as GeneratedOauthTokenResponse,
+  oauthToken,
 } from "./api-endpoints"
 
 // cspell:ignore nocrypt topk
@@ -52,6 +53,28 @@ export type OauthTokenResponse = Exclude<
   GeneratedOauthTokenResponse,
   OauthExchangeTokenResponse
 > & { request_id?: string }
+
+const TOKEN_EXCHANGE_BODY_PARAMS = [
+  "subject_token",
+  "subject_token_type",
+  "client_assertion_type",
+  "client_assertion",
+  "client_id",
+] as const
+
+type OauthTokenBodyParam = Exclude<
+  (typeof oauthToken.bodyParams)[number],
+  (typeof TOKEN_EXCHANGE_BODY_PARAMS)[number]
+>
+
+/**
+ * `oauth.token`'s body params. `oauth.token` args always carry `client_id` for
+ * Basic auth, so sending the generated list would add it to the body too.
+ */
+export const OAUTH_TOKEN_BODY_PARAMS = oauthToken.bodyParams.filter(
+  (param): param is OauthTokenBodyParam =>
+    !TOKEN_EXCHANGE_BODY_PARAMS.some(exchangeParam => exchangeParam === param)
+)
 
 const CLIENT_ASSERTION_LIFETIME_SECONDS = 60
 
