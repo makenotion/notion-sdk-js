@@ -152,8 +152,6 @@ export type {
   OauthIntrospectResponse,
   OauthRevokeParameters,
   OauthRevokeResponse,
-  OauthTokenParameters,
-  OauthTokenResponse,
   PageIconRequest,
   PageIconResponse,
   PageMarkdownResponse,
@@ -345,6 +343,12 @@ export type {
 } from "./helpers"
 export { verifyWebhookSignature, signWebhookPayload } from "./webhooks"
 export type { VerifyWebhookSignatureArgs } from "./webhooks"
+export type {
+  OauthExchangeTokenParameters,
+  OauthExchangeTokenResponse,
+  OauthTokenParameters,
+  OauthTokenResponse,
+} from "./token-exchange"
 export type { QueryMeetingNotesResponse } from "./api-endpoints/meeting-notes"
 export type {
   QueryMeetingNotesParameters,
