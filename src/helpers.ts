@@ -6,6 +6,7 @@ import {
   DataSourceViewObjectResponse,
   EquationRichTextItemResponse,
   GroupFilterOperatorArray,
+  GroupObjectResponse,
   ListDataSourceTemplatesParameters,
   ListDataSourceTemplatesResponse,
   MentionRichTextItemResponse,
@@ -409,9 +410,9 @@ export function isFullPageOrDataSource(
  * @returns `true` if `response` is a full `UserObjectResponse`.
  */
 export function isFullUser(
-  response: UserObjectResponse | PartialUserObjectResponse
+  response: UserObjectResponse | PartialUserObjectResponse | GroupObjectResponse
 ): response is UserObjectResponse {
-  return "type" in response
+  return response.object === "user" && "type" in response
 }
 
 /**
