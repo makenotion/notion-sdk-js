@@ -4,9 +4,8 @@
 import type {
   IdRequest,
   IdResponse,
+  MeetingNoteResultResponse,
   MeetingNotesPropertyFilter,
-  PartialUserObjectResponse,
-  RichTextItemResponse,
 } from "./common"
 
 type CreateMeetingNoteBodyParameters = {
@@ -81,70 +80,7 @@ export type CreateMeetingNoteResponse =
       // The ID of the meeting note block.
       id: IdResponse
     }
-  | {
-      // Always "block".
-      object: "block"
-      // The ID of the meeting note block.
-      id: IdResponse
-      // Always "meeting_notes".
-      type: "meeting_notes"
-      // Meeting note content fields.
-      meeting_notes: {
-        // Whether this is a full-page meeting note.
-        is_full_page: boolean
-        // Title of the meeting note as rich text.
-        title?: Array<RichTextItemResponse>
-        // Current processing status of the meeting note transcription.
-        status?:
-          | "transcription_not_started"
-          | "transcription_paused"
-          | "transcription_in_progress"
-          | "transcription_failed"
-          | "summary_in_progress"
-          | "notes_ready"
-        // Block IDs for each tab (summary, notes, transcript).
-        children?: {
-          // Block ID of the AI summary tab.
-          summary_block_id?: IdResponse
-          // Block ID of the meeting notes tab.
-          notes_block_id?: IdResponse
-          // Block ID of the transcript tab.
-          transcript_block_id?: IdResponse
-        }
-        // Calendar event metadata associated with this meeting note.
-        calendar_event?: {
-          // ISO-8601 start time of the calendar event.
-          start_time: string
-          // ISO-8601 end time of the calendar event.
-          end_time: string
-          // ID of the calendar event, as returned by the calendar tools.
-          event_id?: string
-          // List of attendee user IDs.
-          attendees?: Array<IdResponse>
-        }
-        // Start and end times of the actual recording.
-        recording?: {
-          // ISO-8601 timestamp when the recording started.
-          start_time?: string
-          // ISO-8601 timestamp when the recording ended.
-          end_time?: string
-        }
-      }
-      // ISO-8601 timestamp when this meeting note was created.
-      created_time: string
-      // ISO-8601 timestamp when this meeting note was last edited.
-      last_edited_time: string
-      // User who created this meeting note.
-      created_by: PartialUserObjectResponse
-      // User who last edited this meeting note.
-      last_edited_by: PartialUserObjectResponse
-      // Whether this block has child blocks.
-      has_children: boolean
-      // Whether this meeting note is in the trash.
-      in_trash: boolean
-      /** @deprecated Use `in_trash` instead. Present for backwards compatibility with API versions prior to 2026-03-11. */
-      archived: boolean
-    }
+  | MeetingNoteResultResponse
 
 /**
  * Create a meeting note
@@ -199,70 +135,7 @@ export type QueryMeetingNotesParameters = QueryMeetingNotesBodyParameters
 
 export type QueryMeetingNotesResponse = {
   // Meeting note block objects.
-  results: Array<{
-    // Always "block".
-    object: "block"
-    // The ID of the meeting note block.
-    id: IdResponse
-    // Always "meeting_notes".
-    type: "meeting_notes"
-    // Meeting note content fields.
-    meeting_notes: {
-      // Whether this is a full-page meeting note.
-      is_full_page: boolean
-      // Title of the meeting note as rich text.
-      title?: Array<RichTextItemResponse>
-      // Current processing status of the meeting note transcription.
-      status?:
-        | "transcription_not_started"
-        | "transcription_paused"
-        | "transcription_in_progress"
-        | "transcription_failed"
-        | "summary_in_progress"
-        | "notes_ready"
-      // Block IDs for each tab (summary, notes, transcript).
-      children?: {
-        // Block ID of the AI summary tab.
-        summary_block_id?: IdResponse
-        // Block ID of the meeting notes tab.
-        notes_block_id?: IdResponse
-        // Block ID of the transcript tab.
-        transcript_block_id?: IdResponse
-      }
-      // Calendar event metadata associated with this meeting note.
-      calendar_event?: {
-        // ISO-8601 start time of the calendar event.
-        start_time: string
-        // ISO-8601 end time of the calendar event.
-        end_time: string
-        // ID of the calendar event, as returned by the calendar tools.
-        event_id?: string
-        // List of attendee user IDs.
-        attendees?: Array<IdResponse>
-      }
-      // Start and end times of the actual recording.
-      recording?: {
-        // ISO-8601 timestamp when the recording started.
-        start_time?: string
-        // ISO-8601 timestamp when the recording ended.
-        end_time?: string
-      }
-    }
-    // ISO-8601 timestamp when this meeting note was created.
-    created_time: string
-    // ISO-8601 timestamp when this meeting note was last edited.
-    last_edited_time: string
-    // User who created this meeting note.
-    created_by: PartialUserObjectResponse
-    // User who last edited this meeting note.
-    last_edited_by: PartialUserObjectResponse
-    // Whether this block has child blocks.
-    has_children: boolean
-    // Whether this meeting note is in the trash.
-    in_trash: boolean
-    /** @deprecated Use `in_trash` instead. Present for backwards compatibility with API versions prior to 2026-03-11. */
-    archived: boolean
-  }>
+  results: Array<MeetingNoteResultResponse>
   // Whether additional results exist beyond the returned limit.
   has_more: boolean
 }
@@ -328,70 +201,7 @@ export type CreateMeetingNotePageResponse = {
   // Always "meeting_note_page_result".
   object: "meeting_note_page_result"
   // The full-page meeting note, as a meeting_notes block.
-  meeting_note: {
-    // Always "block".
-    object: "block"
-    // The ID of the meeting note block.
-    id: IdResponse
-    // Always "meeting_notes".
-    type: "meeting_notes"
-    // Meeting note content fields.
-    meeting_notes: {
-      // Whether this is a full-page meeting note.
-      is_full_page: boolean
-      // Title of the meeting note as rich text.
-      title?: Array<RichTextItemResponse>
-      // Current processing status of the meeting note transcription.
-      status?:
-        | "transcription_not_started"
-        | "transcription_paused"
-        | "transcription_in_progress"
-        | "transcription_failed"
-        | "summary_in_progress"
-        | "notes_ready"
-      // Block IDs for each tab (summary, notes, transcript).
-      children?: {
-        // Block ID of the AI summary tab.
-        summary_block_id?: IdResponse
-        // Block ID of the meeting notes tab.
-        notes_block_id?: IdResponse
-        // Block ID of the transcript tab.
-        transcript_block_id?: IdResponse
-      }
-      // Calendar event metadata associated with this meeting note.
-      calendar_event?: {
-        // ISO-8601 start time of the calendar event.
-        start_time: string
-        // ISO-8601 end time of the calendar event.
-        end_time: string
-        // ID of the calendar event, as returned by the calendar tools.
-        event_id?: string
-        // List of attendee user IDs.
-        attendees?: Array<IdResponse>
-      }
-      // Start and end times of the actual recording.
-      recording?: {
-        // ISO-8601 timestamp when the recording started.
-        start_time?: string
-        // ISO-8601 timestamp when the recording ended.
-        end_time?: string
-      }
-    }
-    // ISO-8601 timestamp when this meeting note was created.
-    created_time: string
-    // ISO-8601 timestamp when this meeting note was last edited.
-    last_edited_time: string
-    // User who created this meeting note.
-    created_by: PartialUserObjectResponse
-    // User who last edited this meeting note.
-    last_edited_by: PartialUserObjectResponse
-    // Whether this block has child blocks.
-    has_children: boolean
-    // Whether this meeting note is in the trash.
-    in_trash: boolean
-    /** @deprecated Use `in_trash` instead. Present for backwards compatibility with API versions prior to 2026-03-11. */
-    archived: boolean
-  }
+  meeting_note: MeetingNoteResultResponse
   // Whether the meeting note was created, rather than an existing meeting note for the
   // event returned.
   created: boolean
@@ -446,70 +256,7 @@ export type UpdateMeetingNotePageResponse = {
   // Always "meeting_note_page_result".
   object: "meeting_note_page_result"
   // The full-page meeting note, as a meeting_notes block.
-  meeting_note: {
-    // Always "block".
-    object: "block"
-    // The ID of the meeting note block.
-    id: IdResponse
-    // Always "meeting_notes".
-    type: "meeting_notes"
-    // Meeting note content fields.
-    meeting_notes: {
-      // Whether this is a full-page meeting note.
-      is_full_page: boolean
-      // Title of the meeting note as rich text.
-      title?: Array<RichTextItemResponse>
-      // Current processing status of the meeting note transcription.
-      status?:
-        | "transcription_not_started"
-        | "transcription_paused"
-        | "transcription_in_progress"
-        | "transcription_failed"
-        | "summary_in_progress"
-        | "notes_ready"
-      // Block IDs for each tab (summary, notes, transcript).
-      children?: {
-        // Block ID of the AI summary tab.
-        summary_block_id?: IdResponse
-        // Block ID of the meeting notes tab.
-        notes_block_id?: IdResponse
-        // Block ID of the transcript tab.
-        transcript_block_id?: IdResponse
-      }
-      // Calendar event metadata associated with this meeting note.
-      calendar_event?: {
-        // ISO-8601 start time of the calendar event.
-        start_time: string
-        // ISO-8601 end time of the calendar event.
-        end_time: string
-        // ID of the calendar event, as returned by the calendar tools.
-        event_id?: string
-        // List of attendee user IDs.
-        attendees?: Array<IdResponse>
-      }
-      // Start and end times of the actual recording.
-      recording?: {
-        // ISO-8601 timestamp when the recording started.
-        start_time?: string
-        // ISO-8601 timestamp when the recording ended.
-        end_time?: string
-      }
-    }
-    // ISO-8601 timestamp when this meeting note was created.
-    created_time: string
-    // ISO-8601 timestamp when this meeting note was last edited.
-    last_edited_time: string
-    // User who created this meeting note.
-    created_by: PartialUserObjectResponse
-    // User who last edited this meeting note.
-    last_edited_by: PartialUserObjectResponse
-    // Whether this block has child blocks.
-    has_children: boolean
-    // Whether this meeting note is in the trash.
-    in_trash: boolean
-    /** @deprecated Use `in_trash` instead. Present for backwards compatibility with API versions prior to 2026-03-11. */
-    archived: boolean
-  }
+  meeting_note: MeetingNoteResultResponse
   // IDs of other meeting notes you can read that are linked to the same event. For a
   // meeting note inside a page, this is the page's ID. Only the first 50 meeting notes
   // found are checked.
