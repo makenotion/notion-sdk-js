@@ -674,85 +674,26 @@ type ViewConfigResponse =
  * filters with and/or logic). Compound filters support up to 2 levels of nesting.
  */
 type ViewFilterResponse =
-  | (Record<string, unknown> & {
-      // The name or ID of the property to filter on.
-      property: string
-    })
-  | (Record<string, unknown> & {
-      // The timestamp to filter on.
-      timestamp: "created_time" | "last_edited_time"
-    })
+  | ViewPropertyFilterResponse
+  | ViewTimestampFilterResponse
   | {
       // Filters combined with OR logic.
-      or?: Array<
-        | (Record<string, unknown> & {
-            // The name or ID of the property to filter on.
-            property: string
-          })
-        | (Record<string, unknown> & {
-            // The timestamp to filter on.
-            timestamp: "created_time" | "last_edited_time"
-          })
-        | {
-            // Filters combined with OR logic.
-            or?: Array<
-              | (Record<string, unknown> & {
-                  // The name or ID of the property to filter on.
-                  property: string
-                })
-              | (Record<string, unknown> & {
-                  // The timestamp to filter on.
-                  timestamp: "created_time" | "last_edited_time"
-                })
-            >
-            // Filters combined with AND logic.
-            and?: Array<
-              | (Record<string, unknown> & {
-                  // The name or ID of the property to filter on.
-                  property: string
-                })
-              | (Record<string, unknown> & {
-                  // The timestamp to filter on.
-                  timestamp: "created_time" | "last_edited_time"
-                })
-            >
-          }
-      >
+      or?: Array<ViewNestedFilterResponse>
       // Filters combined with AND logic.
-      and?: Array<
-        | (Record<string, unknown> & {
-            // The name or ID of the property to filter on.
-            property: string
-          })
-        | (Record<string, unknown> & {
-            // The timestamp to filter on.
-            timestamp: "created_time" | "last_edited_time"
-          })
-        | {
-            // Filters combined with OR logic.
-            or?: Array<
-              | (Record<string, unknown> & {
-                  // The name or ID of the property to filter on.
-                  property: string
-                })
-              | (Record<string, unknown> & {
-                  // The timestamp to filter on.
-                  timestamp: "created_time" | "last_edited_time"
-                })
-            >
-            // Filters combined with AND logic.
-            and?: Array<
-              | (Record<string, unknown> & {
-                  // The name or ID of the property to filter on.
-                  property: string
-                })
-              | (Record<string, unknown> & {
-                  // The timestamp to filter on.
-                  timestamp: "created_time" | "last_edited_time"
-                })
-            >
-          }
-      >
+      and?: Array<ViewNestedFilterResponse>
+    }
+
+/**
+ * A filter that can be a property filter, timestamp filter, or nested compound filter.
+ */
+type ViewNestedFilterResponse =
+  | ViewPropertyFilterResponse
+  | ViewTimestampFilterResponse
+  | {
+      // Filters combined with OR logic.
+      or?: Array<ViewPropertyFilterResponse | ViewTimestampFilterResponse>
+      // Filters combined with AND logic.
+      and?: Array<ViewPropertyFilterResponse | ViewTimestampFilterResponse>
     }
 
 type ViewPropertyConfigResponse = {
@@ -785,6 +726,17 @@ type ViewPropertyConfigResponse = {
   time_format?: "12_hour" | "24_hour" | "hidden"
 }
 
+/**
+ * A filter condition on a specific property. The property field specifies which property
+ * to filter, and an additional field specifies the filter type and condition (e.g.,
+ * title, rich_text, number, checkbox, select, multi_select, date, people, files,
+ * relation, formula, rollup, etc.).
+ */
+type ViewPropertyFilterResponse = Record<string, unknown> & {
+  // The name or ID of the property to filter on.
+  property: string
+}
+
 export type ViewQueryResponse = {
   // The object type.
   object: "view_query"
@@ -812,6 +764,16 @@ export type ViewQueryResponse = {
  * Sort for the view. Can sort by property or timestamp.
  */
 type ViewSortResponse = PropertySortResponse | TimestampSortResponse
+
+/**
+ * A filter condition on a timestamp (created_time or last_edited_time). The timestamp
+ * field specifies which timestamp, and a matching field contains the date filter
+ * condition.
+ */
+type ViewTimestampFilterResponse = Record<string, unknown> & {
+  // The timestamp to filter on.
+  timestamp: "created_time" | "last_edited_time"
+}
 
 type ListDatabaseViewsQueryParameters = {
   // ID of a Notion database (collection view block) to list views for. At least one of
