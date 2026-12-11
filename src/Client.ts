@@ -392,7 +392,10 @@ export default class Client {
    */
   private buildRequestUrl(path: string, query: QueryParams | undefined): URL {
     const url = new URL(`${this.#prefixUrl}${path}`)
-    if (query) {
+    if (query instanceof URLSearchParams) {
+      // Object.entries() would yield nothing for a URLSearchParams.
+      query.forEach((value, key) => url.searchParams.append(key, value))
+    } else if (query) {
       for (const [key, value] of Object.entries(query)) {
         // Skip `null` for the same reason as `undefined`: callers pipe
         // `next_cursor` (which can be `null`) back as `start_cursor`, and a
