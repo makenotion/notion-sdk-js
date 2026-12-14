@@ -1670,6 +1670,118 @@ describe("Notion SDK Client", () => {
       expect(mockFetch).toHaveBeenCalledTimes(2)
     })
 
+    it.each([502, 504])(
+      "retries GET on a bare gateway error (%i)",
+      async status => {
+        mockFetch
+          .mockResolvedValueOnce(
+            mockRawResponse({
+              status,
+              body: "<html>Bad gateway</html>",
+              headers: { "content-type": "text/html" },
+            })
+          )
+          .mockResolvedValueOnce(mockResponse("success"))
+
+        const notion = new Client({
+          fetch: mockFetch,
+          retry: { maxRetries: 2, initialRetryDelayMs: 1000 },
+        })
+        const promise = notion.blocks.retrieve({ block_id: TEST_BLOCK_ID })
+
+        await jest.advanceTimersByTimeAsync(2000)
+        await promise
+
+        expect(mockFetch).toHaveBeenCalledTimes(2)
+      }
+    )
+
+    it("retries GET on gateway timeout (504 with an API error body)", async () => {
+      mockFetch
+        .mockResolvedValueOnce(
+          mockRawResponse({
+            status: 504,
+            body: JSON.stringify({
+              code: "gateway_timeout",
+              message: "Gateway timeout",
+            }),
+          })
+        )
+        .mockResolvedValueOnce(mockResponse("success"))
+
+      const notion = new Client({
+        fetch: mockFetch,
+        retry: { maxRetries: 2, initialRetryDelayMs: 1000 },
+      })
+      const promise = notion.blocks.retrieve({ block_id: TEST_BLOCK_ID })
+
+      await jest.advanceTimersByTimeAsync(2000)
+      await promise
+
+      expect(mockFetch).toHaveBeenCalledTimes(2)
+    })
+
+    it("waits for Retry-After on a bare gateway error", async () => {
+      mockFetch
+        .mockResolvedValueOnce(
+          mockRawResponse({
+            status: 502,
+            body: "<html>Bad gateway</html>",
+            headers: { "retry-after": "10" },
+          })
+        )
+        .mockResolvedValueOnce(mockResponse("success"))
+
+      const notion = new Client({ fetch: mockFetch, retry: { maxRetries: 2 } })
+      const promise = notion.blocks.retrieve({ block_id: TEST_BLOCK_ID })
+
+      await jest.advanceTimersByTimeAsync(9000)
+      expect(mockFetch).toHaveBeenCalledTimes(1)
+      await jest.advanceTimersByTimeAsync(1000)
+      await promise
+
+      expect(mockFetch).toHaveBeenCalledTimes(2)
+    })
+
+    it.each([
+      {
+        name: "DELETE on a bare 504",
+        response: { status: 504, body: "<html>Gateway timeout</html>" },
+        call: (notion: Client) =>
+          notion.blocks.delete({ block_id: TEST_BLOCK_ID }),
+      },
+      {
+        name: "PATCH on gateway_timeout",
+        response: {
+          status: 504,
+          body: JSON.stringify({ code: "gateway_timeout", message: "Timeout" }),
+        },
+        call: (notion: Client) =>
+          notion.pages.update({ page_id: TEST_BLOCK_ID, properties: {} }),
+      },
+      {
+        name: "POST on a bare 502",
+        response: { status: 502, body: "<html>Bad gateway</html>" },
+        call: (notion: Client) =>
+          notion.pages.create({
+            parent: { page_id: TEST_BLOCK_ID },
+            properties: {},
+          }),
+      },
+    ])("does not retry $name", async ({ response, call }) => {
+      mockFetch.mockResolvedValue(mockRawResponse(response))
+
+      const notion = new Client({
+        fetch: mockFetch,
+        retry: { maxRetries: 2, initialRetryDelayMs: 1000 },
+      })
+
+      await expect(call(notion)).rejects.toMatchObject({
+        status: response.status,
+      })
+      expect(mockFetch).toHaveBeenCalledTimes(1)
+    })
+
     it("does not retry on validation error (400)", async () => {
       mockFetch.mockResolvedValue(mockResponse("validation_error"))
 
