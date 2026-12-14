@@ -1,11 +1,16 @@
 // cspell:disable-file
 // Note: This is a generated file. DO NOT EDIT!
 
-import type { EmptyObject, IdRequest, UserObjectResponse } from "./common"
+import type {
+  EmptyObject,
+  IdRequest,
+  ResponseMetadata,
+  UserObjectResponse,
+} from "./common"
 
 export type GetSelfParameters = Record<string, never>
 
-export type GetSelfResponse = UserObjectResponse
+export type GetSelfResponse = ResponseMetadata & UserObjectResponse
 
 /**
  * Retrieve your token's bot user
@@ -26,7 +31,7 @@ type GetUserPathParameters = {
 
 export type GetUserParameters = GetUserPathParameters
 
-export type GetUserResponse = UserObjectResponse
+export type GetUserResponse = ResponseMetadata & UserObjectResponse
 
 /**
  * Retrieve a user
@@ -47,7 +52,7 @@ type ListUsersQueryParameters = {
 
 export type ListUsersParameters = ListUsersQueryParameters
 
-export type ListUsersResponse = {
+export type ListUsersResponse = ResponseMetadata & {
   type: "user"
   user: EmptyObject
   object: "list"

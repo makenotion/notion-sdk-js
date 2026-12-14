@@ -12,6 +12,7 @@ const CLIENT_ID = "2f2d872b-594c-80a7-b7a4-0037b56d2e05"
 
 const exchangedToken = {
   access_token: "ntn_new_token",
+  request_id: "request-1",
   token_type: "bearer",
   issued_token_type: "urn:ietf:params:oauth:token-type:access_token",
   expires_in: 7776000,
@@ -44,6 +45,7 @@ describe("oauth.exchangeToken", () => {
       subject_token: "ntn_current_token",
     })
 
+    expect(response.request_id).toBe(exchangedToken.request_id)
     expect(response).toEqual(exchangedToken)
     const { url, headers, body } = sentRequest(mockFetch)
     expect(url).toEqual("https://api.notion.com/v1/oauth/token")
@@ -243,7 +245,7 @@ async function exportPem(privateKey: CryptoKey): Promise<string> {
 
 describe("oauth.token", () => {
   // The generated response type also covers token exchange, which would make
-  // refresh_token possibly undefined and drop request_id for these callers.
+  // refresh_token possibly undefined for these callers.
   it("keeps the authorization code grant's response type", async () => {
     const mockFetch = createMockFetch()
     mockFetch.mockResolvedValue(

@@ -43,8 +43,7 @@ export type OauthExchangeTokenResponse = Extract<
 
 // The generated types for `oauth/token` include the token exchange grant, but
 // `oauth.token` sends Basic auth, which Notion refuses on that grant, so it has
-// its own method. These keep `oauth.token`'s types as they were before the
-// grant: the generator also leaves `request_id` out of union responses.
+// its own method.
 export type OauthTokenParameters = Exclude<
   GeneratedOauthTokenParameters,
   { grant_type: typeof TOKEN_EXCHANGE_GRANT_TYPE }
@@ -52,7 +51,7 @@ export type OauthTokenParameters = Exclude<
 export type OauthTokenResponse = Exclude<
   GeneratedOauthTokenResponse,
   OauthExchangeTokenResponse
-> & { request_id?: string }
+>
 
 const TOKEN_EXCHANGE_BODY_PARAMS = [
   "subject_token",

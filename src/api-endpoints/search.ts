@@ -1,6 +1,7 @@
 // cspell:disable-file
 // Note: This is a generated file. DO NOT EDIT!
 
+import type { ResponseMetadata } from "./common"
 import type { PageOrDataSourceListResponse } from "./data-sources"
 
 type SearchQueryParameters = {
@@ -27,7 +28,7 @@ type SearchBodyParameters = {
 
 export type SearchParameters = SearchQueryParameters & SearchBodyParameters
 
-export type SearchResponse = PageOrDataSourceListResponse
+export type SearchResponse = ResponseMetadata & PageOrDataSourceListResponse
 
 /**
  * Search by title

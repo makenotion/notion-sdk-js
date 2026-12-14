@@ -4198,3 +4198,5 @@ type TabItemRequestWithoutChildren = {
   type?: "paragraph"
   object?: "block"
 }
+
+export type ResponseMetadata = { request_id?: string }

@@ -10,6 +10,7 @@ import type {
   PageIconRequest,
   PageIconResponse,
   ParentOfDatabaseResponse,
+  ResponseMetadata,
   RichTextItemRequest,
   RichTextItemResponse,
 } from "./common"
@@ -154,8 +155,8 @@ type GetDatabasePathParameters = {
 
 export type GetDatabaseParameters = GetDatabasePathParameters
 
-export type GetDatabaseResponse =
-  PartialDatabaseObjectResponse | DatabaseObjectResponse
+export type GetDatabaseResponse = ResponseMetadata &
+  (PartialDatabaseObjectResponse | DatabaseObjectResponse)
 
 /**
  * Retrieve a database
@@ -225,8 +226,8 @@ type UpdateDatabaseBodyParameters = {
 export type UpdateDatabaseParameters = UpdateDatabasePathParameters &
   UpdateDatabaseBodyParameters
 
-export type UpdateDatabaseResponse =
-  PartialDatabaseObjectResponse | DatabaseObjectResponse
+export type UpdateDatabaseResponse = ResponseMetadata &
+  (PartialDatabaseObjectResponse | DatabaseObjectResponse)
 
 /**
  * Update a database
@@ -293,8 +294,8 @@ type CreateDatabaseBodyParameters = {
 
 export type CreateDatabaseParameters = CreateDatabaseBodyParameters
 
-export type CreateDatabaseResponse =
-  PartialDatabaseObjectResponse | DatabaseObjectResponse
+export type CreateDatabaseResponse = ResponseMetadata &
+  (PartialDatabaseObjectResponse | DatabaseObjectResponse)
 
 /**
  * Create a database

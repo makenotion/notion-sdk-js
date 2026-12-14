@@ -6,6 +6,7 @@ import type {
   IdRequest,
   IdResponse,
   RequestStatusResponse,
+  ResponseMetadata,
 } from "./common"
 
 export type FileUploadObjectResponse = {
@@ -83,7 +84,8 @@ type CreateFileUploadBodyParameters = {
 
 export type CreateFileUploadParameters = CreateFileUploadBodyParameters
 
-export type CreateFileUploadResponse = FileUploadObjectResponse
+export type CreateFileUploadResponse = ResponseMetadata &
+  FileUploadObjectResponse
 
 /**
  * Create a file upload
@@ -115,7 +117,7 @@ type ListFileUploadsQueryParameters = {
 
 export type ListFileUploadsParameters = ListFileUploadsQueryParameters
 
-export type ListFileUploadsResponse = {
+export type ListFileUploadsResponse = ResponseMetadata & {
   // Always `list`
   object: "list"
   next_cursor: IdResponse | null
@@ -152,7 +154,7 @@ type SendFileUploadFormDataParameters = {
 export type SendFileUploadParameters = SendFileUploadPathParameters &
   SendFileUploadFormDataParameters
 
-export type SendFileUploadResponse = FileUploadObjectResponse
+export type SendFileUploadResponse = ResponseMetadata & FileUploadObjectResponse
 
 /**
  * Upload a file
@@ -175,7 +177,8 @@ type CompleteFileUploadPathParameters = {
 
 export type CompleteFileUploadParameters = CompleteFileUploadPathParameters
 
-export type CompleteFileUploadResponse = FileUploadObjectResponse
+export type CompleteFileUploadResponse = ResponseMetadata &
+  FileUploadObjectResponse
 
 /**
  * Complete a multi-part file upload
@@ -197,7 +200,7 @@ type GetFileUploadPathParameters = {
 
 export type GetFileUploadParameters = GetFileUploadPathParameters
 
-export type GetFileUploadResponse = FileUploadObjectResponse
+export type GetFileUploadResponse = ResponseMetadata & FileUploadObjectResponse
 
 /**
  * Retrieve a file upload

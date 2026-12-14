@@ -1,7 +1,7 @@
 // cspell:disable-file
 // Note: This is a generated file. DO NOT EDIT!
 
-import type { IdRequest } from "./common"
+import type { IdRequest, ResponseMetadata } from "./common"
 
 type ListSkillsPluginsQueryParameters = {
   // The number of items to return. Maximum: 100.
@@ -12,7 +12,7 @@ type ListSkillsPluginsQueryParameters = {
 
 export type ListSkillsPluginsParameters = ListSkillsPluginsQueryParameters
 
-export type ListSkillsPluginsResponse = {
+export type ListSkillsPluginsResponse = ResponseMetadata & {
   // Always `list`
   object: "list"
   results: Array<{
@@ -47,7 +47,7 @@ type GetPluginDirectoryPathParameters = {
 
 export type GetPluginDirectoryParameters = GetPluginDirectoryPathParameters
 
-export type GetPluginDirectoryResponse = {
+export type GetPluginDirectoryResponse = ResponseMetadata & {
   id: string
   // Opaque version identifier for the plugin directory. Compare this value for equality to
   // determine whether the directory has changed. This matches the version_id in the
@@ -76,7 +76,7 @@ type GetSkillDirectoryPathParameters = {
 
 export type GetSkillDirectoryParameters = GetSkillDirectoryPathParameters
 
-export type GetSkillDirectoryResponse = {
+export type GetSkillDirectoryResponse = ResponseMetadata & {
   // Identifier for the skill page.
   id: string
   // Stable content version for the generated skill directory.
@@ -109,7 +109,7 @@ type UploadSkillFormDataParameters = {
 export type UploadSkillParameters = UploadSkillPathParameters &
   UploadSkillFormDataParameters
 
-export type UploadSkillResponse = {
+export type UploadSkillResponse = ResponseMetadata & {
   // Import committed.
   status: "completed"
   // Updated skill page.

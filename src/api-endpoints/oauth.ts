@@ -1,7 +1,11 @@
 // cspell:disable-file
 // Note: This is a generated file. DO NOT EDIT!
 
-import type { IdRequest, PartialUserObjectResponse } from "./common"
+import type {
+  IdRequest,
+  PartialUserObjectResponse,
+  ResponseMetadata,
+} from "./common"
 
 type OauthTokenBodyParameters =
   | {
@@ -22,59 +26,61 @@ type OauthTokenBodyParameters =
 
 export type OauthTokenParameters = OauthTokenBodyParameters
 
-export type OauthTokenResponse =
-  | {
-      access_token: string
-      token_type: "bearer"
-      refresh_token: string | null
-      bot_id: string
-      workspace_icon: string | null
-      workspace_name: string | null
-      workspace_id: string
-      owner:
-        | {
-            type: "user"
-            user:
-              | {
-                  type: "person"
-                  person: { email: string; email_verified?: boolean }
-                  name: string | null
-                  avatar_url: string | null
-                  id: IdRequest
-                  object: "user"
-                }
-              | PartialUserObjectResponse
-          }
-        | { type: "workspace"; workspace: true }
-      duplicated_template_id: string | null
-    }
-  | {
-      access_token: string
-      token_type: "bearer"
-      issued_token_type: "urn:ietf:params:oauth:token-type:access_token"
-      bot_id: string
-      workspace_icon: string | null
-      workspace_name: string | null
-      workspace_id: string
-      owner:
-        | {
-            type: "user"
-            user:
-              | {
-                  type: "person"
-                  person: { email: string; email_verified?: boolean }
-                  name: string | null
-                  avatar_url: string | null
-                  id: IdRequest
-                  object: "user"
-                }
-              | PartialUserObjectResponse
-          }
-        | { type: "workspace"; workspace: true }
-      duplicated_template_id: string | null
-      refresh_token?: string | null
-      expires_in?: number
-    }
+export type OauthTokenResponse = ResponseMetadata &
+  (
+    | {
+        access_token: string
+        token_type: "bearer"
+        refresh_token: string | null
+        bot_id: string
+        workspace_icon: string | null
+        workspace_name: string | null
+        workspace_id: string
+        owner:
+          | {
+              type: "user"
+              user:
+                | {
+                    type: "person"
+                    person: { email: string; email_verified?: boolean }
+                    name: string | null
+                    avatar_url: string | null
+                    id: IdRequest
+                    object: "user"
+                  }
+                | PartialUserObjectResponse
+            }
+          | { type: "workspace"; workspace: true }
+        duplicated_template_id: string | null
+      }
+    | {
+        access_token: string
+        token_type: "bearer"
+        issued_token_type: "urn:ietf:params:oauth:token-type:access_token"
+        bot_id: string
+        workspace_icon: string | null
+        workspace_name: string | null
+        workspace_id: string
+        owner:
+          | {
+              type: "user"
+              user:
+                | {
+                    type: "person"
+                    person: { email: string; email_verified?: boolean }
+                    name: string | null
+                    avatar_url: string | null
+                    id: IdRequest
+                    object: "user"
+                  }
+                | PartialUserObjectResponse
+            }
+          | { type: "workspace"; workspace: true }
+        duplicated_template_id: string | null
+        refresh_token?: string | null
+        expires_in?: number
+      }
+  )
 
 /**
  * Exchange an authorization code for an access and refresh token
