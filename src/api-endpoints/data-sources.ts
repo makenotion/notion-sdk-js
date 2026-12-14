@@ -18,6 +18,7 @@ import type {
   PartialUserObjectResponse,
   PropertyConfigurationRequest,
   PropertyDescriptionRequest,
+  ResponseMetadata,
   RichTextItemRequest,
   RichTextItemResponse,
   RollupFunction,
@@ -422,8 +423,8 @@ type GetDataSourcePathParameters = {
 
 export type GetDataSourceParameters = GetDataSourcePathParameters
 
-export type GetDataSourceResponse =
-  PartialDataSourceObjectResponse | DataSourceObjectResponse
+export type GetDataSourceResponse = ResponseMetadata &
+  (PartialDataSourceObjectResponse | DataSourceObjectResponse)
 
 /**
  * Retrieve a data source
@@ -622,8 +623,8 @@ type UpdateDataSourceBodyParameters = {
 export type UpdateDataSourceParameters = UpdateDataSourcePathParameters &
   UpdateDataSourceBodyParameters
 
-export type UpdateDataSourceResponse =
-  PartialDataSourceObjectResponse | DataSourceObjectResponse
+export type UpdateDataSourceResponse = ResponseMetadata &
+  (PartialDataSourceObjectResponse | DataSourceObjectResponse)
 
 /**
  * Update a data source
@@ -678,7 +679,8 @@ export type QueryDataSourceParameters = QueryDataSourcePathParameters &
   QueryDataSourceQueryParameters &
   QueryDataSourceBodyParameters
 
-export type QueryDataSourceResponse = PageOrDataSourceListResponse
+export type QueryDataSourceResponse = ResponseMetadata &
+  PageOrDataSourceListResponse
 
 /**
  * Query a data source
@@ -716,8 +718,8 @@ type CreateDataSourceBodyParameters = {
 
 export type CreateDataSourceParameters = CreateDataSourceBodyParameters
 
-export type CreateDataSourceResponse =
-  PartialDataSourceObjectResponse | DataSourceObjectResponse
+export type CreateDataSourceResponse = ResponseMetadata &
+  (PartialDataSourceObjectResponse | DataSourceObjectResponse)
 
 /**
  * Create a data source
@@ -749,7 +751,7 @@ type ListDataSourceTemplatesQueryParameters = {
 export type ListDataSourceTemplatesParameters =
   ListDataSourceTemplatesPathParameters & ListDataSourceTemplatesQueryParameters
 
-export type ListDataSourceTemplatesResponse = {
+export type ListDataSourceTemplatesResponse = ResponseMetadata & {
   // Array of templates available in this data source.
   templates: Array<{
     // ID of the template page.

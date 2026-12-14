@@ -13,6 +13,7 @@ import type {
   EmptyObject,
   IdRequest,
   IdResponse,
+  ResponseMetadata,
   SessionAgentIdFilter,
   SessionEventIdFilter,
   SessionEventNestedFilter,
@@ -400,7 +401,7 @@ type QueryAgentsBodyParameters = {
 
 export type QueryAgentsParameters = QueryAgentsBodyParameters
 
-export type QueryAgentsResponse = {
+export type QueryAgentsResponse = ResponseMetadata & {
   // Always `list`
   object: "list"
   // Always `agent`
@@ -534,7 +535,7 @@ type GetAgentQueryParameters = {
 export type GetAgentParameters = GetAgentPathParameters &
   GetAgentQueryParameters
 
-export type GetAgentResponse = AgentObjectResponse
+export type GetAgentResponse = ResponseMetadata & AgentObjectResponse
 
 /**
  * Get agent
@@ -556,7 +557,7 @@ type DeleteAgentPathParameters = {
 
 export type DeleteAgentParameters = DeleteAgentPathParameters
 
-export type DeleteAgentResponse = {
+export type DeleteAgentResponse = ResponseMetadata & {
   agent_id: IdResponse
   // Always "deleted": the agent has been soft-deleted (recoverable).
   status: "deleted"
@@ -611,7 +612,7 @@ type UpdateAgentBodyParameters = {
 export type UpdateAgentParameters = UpdateAgentPathParameters &
   UpdateAgentBodyParameters
 
-export type UpdateAgentResponse = AgentObjectResponse
+export type UpdateAgentResponse = ResponseMetadata & AgentObjectResponse
 
 /**
  * Update agent
@@ -645,7 +646,7 @@ type GetInsightsQueryParameters = {
 export type GetInsightsParameters = GetInsightsPathParameters &
   GetInsightsQueryParameters
 
-export type GetInsightsResponse = {
+export type GetInsightsResponse = ResponseMetadata & {
   // Always `agent_insights`
   object: "agent_insights"
   id: IdResponse | "notion_ai"
@@ -717,7 +718,7 @@ type UpdateAgentStatusBodyParameters = {
 export type UpdateAgentStatusParameters = UpdateAgentStatusPathParameters &
   UpdateAgentStatusBodyParameters
 
-export type UpdateAgentStatusResponse = {
+export type UpdateAgentStatusResponse = ResponseMetadata & {
   agent_id: IdResponse
   // "active" when the agent can run; "disabled" when it is paused (see pause_reason);
   // "deleted" when it has been removed.
@@ -774,7 +775,7 @@ type UpdateAgentCreditLimitBodyParameters = {
 export type UpdateAgentCreditLimitParameters =
   UpdateAgentCreditLimitPathParameters & UpdateAgentCreditLimitBodyParameters
 
-export type UpdateAgentCreditLimitResponse = {
+export type UpdateAgentCreditLimitResponse = ResponseMetadata & {
   agent_id: IdResponse
   // The agent's editor-set per-agent credit limit; null when no limit applies.
   credit_limit: number | null
@@ -839,7 +840,7 @@ type AgentBatchBodyParameters = {
 
 export type AgentBatchParameters = AgentBatchBodyParameters
 
-export type AgentBatchResponse = {
+export type AgentBatchResponse = ResponseMetadata & {
   object: "async_task"
   id: string
   status_url: string
@@ -891,7 +892,7 @@ type UpdateSessionBodyParameters =
 
 export type UpdateSessionParameters = UpdateSessionBodyParameters
 
-export type UpdateSessionResponse = SessionObjectResponse
+export type UpdateSessionResponse = ResponseMetadata & SessionObjectResponse
 
 /**
  * Update a session
@@ -921,7 +922,7 @@ type RetrieveSessionPathParameters = {
 
 export type RetrieveSessionParameters = RetrieveSessionPathParameters
 
-export type RetrieveSessionResponse = {
+export type RetrieveSessionResponse = ResponseMetadata & {
   // Always `session`
   object: "session"
   id: string
@@ -1015,7 +1016,7 @@ type QuerySessionsBodyParameters = {
 
 export type QuerySessionsParameters = QuerySessionsBodyParameters
 
-export type QuerySessionsResponse = {
+export type QuerySessionsResponse = ResponseMetadata & {
   // Always `list`
   object: "list"
   // Always `session`
@@ -1128,7 +1129,7 @@ type QuerySessionEventsBodyParameters = {
 export type QuerySessionEventsParameters = QuerySessionEventsPathParameters &
   QuerySessionEventsBodyParameters
 
-export type QuerySessionEventsResponse = {
+export type QuerySessionEventsResponse = ResponseMetadata & {
   // Always `list`
   object: "list"
   // Always `session_event`
@@ -1291,7 +1292,7 @@ type CancelSessionBodyParameters = {
 export type CancelSessionParameters = CancelSessionPathParameters &
   CancelSessionBodyParameters
 
-export type CancelSessionResponse = SessionObjectResponse
+export type CancelSessionResponse = ResponseMetadata & SessionObjectResponse
 
 /**
  * Cancel a session
@@ -1350,7 +1351,7 @@ export type ChatWithAgentParameters = ChatWithAgentPathParameters &
   ChatWithAgentQueryParameters &
   ChatWithAgentBodyParameters
 
-export type ChatWithAgentResponse = {
+export type ChatWithAgentResponse = ResponseMetadata & {
   // Always `chat.invocation`
   object: "chat.invocation"
   agent_id: string
@@ -1399,7 +1400,7 @@ type ContinueThreadBodyParameters =
 export type ContinueThreadParameters = ContinueThreadPathParameters &
   ContinueThreadBodyParameters
 
-export type ContinueThreadResponse = {
+export type ContinueThreadResponse = ResponseMetadata & {
   // Always `chat.invocation`
   object: "chat.invocation"
   agent_id: string
@@ -1455,7 +1456,7 @@ export type CreateExternalAgentStubVaultParameters =
   CreateExternalAgentStubVaultPathParameters &
     CreateExternalAgentStubVaultBodyParameters
 
-export type CreateExternalAgentStubVaultResponse = {
+export type CreateExternalAgentStubVaultResponse = ResponseMetadata & {
   id: string
   name: string
   credential: { expires_at: string }
@@ -1536,7 +1537,7 @@ export type UpdateExternalAgentStubVaultParameters =
   UpdateExternalAgentStubVaultPathParameters &
     UpdateExternalAgentStubVaultBodyParameters
 
-export type UpdateExternalAgentStubVaultResponse = {
+export type UpdateExternalAgentStubVaultResponse = ResponseMetadata & {
   id: string
   name: string
   credential: { expires_at: string }
@@ -1593,7 +1594,7 @@ type ListAgentsQueryParameters = {
 
 export type ListAgentsParameters = ListAgentsQueryParameters
 
-export type ListAgentsResponse = {
+export type ListAgentsResponse = ResponseMetadata & {
   // Always `list`
   object: "list"
   // Always `agent`
@@ -1683,7 +1684,7 @@ export type ListExternalAgentStubSessionEventsParameters =
   ListExternalAgentStubSessionEventsPathParameters &
     ListExternalAgentStubSessionEventsQueryParameters
 
-export type ListExternalAgentStubSessionEventsResponse = {
+export type ListExternalAgentStubSessionEventsResponse = ResponseMetadata & {
   events: Array<
     | {
         // Always `assistant.thinking`
@@ -1758,7 +1759,7 @@ type ListThreadMessagesQueryParameters = {
 export type ListThreadMessagesParameters = ListThreadMessagesPathParameters &
   ListThreadMessagesQueryParameters
 
-export type ListThreadMessagesResponse = {
+export type ListThreadMessagesResponse = ResponseMetadata & {
   // Always `list`
   object: "list"
   // Always `thread_message`
@@ -1812,7 +1813,7 @@ type SendThreadMessageBodyParameters = {
 export type SendThreadMessageParameters = SendThreadMessagePathParameters &
   SendThreadMessageBodyParameters
 
-export type SendThreadMessageResponse = {
+export type SendThreadMessageResponse = ResponseMetadata & {
   // Always `chat.invocation`
   object: "chat.invocation"
   agent_id: string
@@ -1870,7 +1871,7 @@ type ListThreadsQueryParameters = {
 export type ListThreadsParameters = ListThreadsPathParameters &
   ListThreadsQueryParameters
 
-export type ListThreadsResponse = {
+export type ListThreadsResponse = ResponseMetadata & {
   // Always `list`
   object: "list"
   // Always `thread`
@@ -1922,7 +1923,7 @@ type QueryThreadMessagesBodyParameters = {
 export type QueryThreadMessagesParameters = QueryThreadMessagesPathParameters &
   QueryThreadMessagesBodyParameters
 
-export type QueryThreadMessagesResponse = {
+export type QueryThreadMessagesResponse = ResponseMetadata & {
   // Always `list`
   object: "list"
   // Always `thread_message`
@@ -1988,7 +1989,7 @@ type QueryThreadsBodyParameters = {
 export type QueryThreadsParameters = QueryThreadsPathParameters &
   QueryThreadsBodyParameters
 
-export type QueryThreadsResponse = {
+export type QueryThreadsResponse = ResponseMetadata & {
   // Always `list`
   object: "list"
   // Always `thread`
@@ -2030,7 +2031,7 @@ export type SendExternalAgentStubSessionMessageParameters =
   SendExternalAgentStubSessionMessagePathParameters &
     SendExternalAgentStubSessionMessageBodyParameters
 
-export type SendExternalAgentStubSessionMessageResponse = {
+export type SendExternalAgentStubSessionMessageResponse = ResponseMetadata & {
   accepted: boolean
   run_id?: string
 }
@@ -2096,7 +2097,7 @@ export type StartExternalAgentStubSessionParameters =
   StartExternalAgentStubSessionPathParameters &
     StartExternalAgentStubSessionBodyParameters
 
-export type StartExternalAgentStubSessionResponse = {
+export type StartExternalAgentStubSessionResponse = ResponseMetadata & {
   session_id: string
   model?: string
   reasoning_effort?: string

@@ -12,6 +12,7 @@ import type {
   PartialPageObjectResponse,
   PartialUserObjectResponse,
   RequestStatusResponse,
+  ResponseMetadata,
   UpdateViewRequest,
 } from "./common"
 
@@ -791,7 +792,7 @@ type ListDatabaseViewsQueryParameters = {
 
 export type ListDatabaseViewsParameters = ListDatabaseViewsQueryParameters
 
-export type ListDatabaseViewsResponse = {
+export type ListDatabaseViewsResponse = ResponseMetadata & {
   // Always `list`
   object: "list"
   next_cursor: IdResponse | null
@@ -819,8 +820,8 @@ type CreateViewBodyParameters = CreateViewRequest
 
 export type CreateViewParameters = CreateViewBodyParameters
 
-export type CreateViewResponse =
-  PartialDataSourceViewObjectResponse | DataSourceViewObjectResponse
+export type CreateViewResponse = ResponseMetadata &
+  (PartialDataSourceViewObjectResponse | DataSourceViewObjectResponse)
 
 /**
  * Create a view
@@ -841,8 +842,8 @@ type GetViewPathParameters = {
 
 export type GetViewParameters = GetViewPathParameters
 
-export type GetViewResponse =
-  PartialDataSourceViewObjectResponse | DataSourceViewObjectResponse
+export type GetViewResponse = ResponseMetadata &
+  (PartialDataSourceViewObjectResponse | DataSourceViewObjectResponse)
 
 /**
  * Retrieve a view
@@ -866,8 +867,8 @@ type UpdateViewBodyParameters = UpdateViewRequest
 export type UpdateViewParameters = UpdateViewPathParameters &
   UpdateViewBodyParameters
 
-export type UpdateViewResponse =
-  PartialDataSourceViewObjectResponse | DataSourceViewObjectResponse
+export type UpdateViewResponse = ResponseMetadata &
+  (PartialDataSourceViewObjectResponse | DataSourceViewObjectResponse)
 
 /**
  * Update a view
@@ -888,7 +889,8 @@ type DeleteViewPathParameters = {
 
 export type DeleteViewParameters = DeleteViewPathParameters
 
-export type DeleteViewResponse = PartialDataSourceViewObjectResponse
+export type DeleteViewResponse = ResponseMetadata &
+  PartialDataSourceViewObjectResponse
 
 /**
  * Delete a view
@@ -912,7 +914,7 @@ type CreateViewQueryBodyParameters = CreateViewQueryRequest
 export type CreateViewQueryParameters = CreateViewQueryPathParameters &
   CreateViewQueryBodyParameters
 
-export type CreateViewQueryResponse = ViewQueryResponse
+export type CreateViewQueryResponse = ResponseMetadata & ViewQueryResponse
 
 /**
  * Create a view query
@@ -945,7 +947,7 @@ type GetViewQueryResultsQueryParameters = {
 export type GetViewQueryResultsParameters = GetViewQueryResultsPathParameters &
   GetViewQueryResultsQueryParameters
 
-export type GetViewQueryResultsResponse = {
+export type GetViewQueryResultsResponse = ResponseMetadata & {
   // Always `list`
   object: "list"
   next_cursor: IdResponse | null
@@ -979,7 +981,8 @@ type DeleteViewQueryPathParameters = {
 
 export type DeleteViewQueryParameters = DeleteViewQueryPathParameters
 
-export type DeleteViewQueryResponse = DeletedViewQueryResponse
+export type DeleteViewQueryResponse = ResponseMetadata &
+  DeletedViewQueryResponse
 
 /**
  * Delete a view query

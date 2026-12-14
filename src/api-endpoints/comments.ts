@@ -8,6 +8,7 @@ import type {
   InternalFileResponse,
   PartialUserObjectResponse,
   RequestStatusResponse,
+  ResponseMetadata,
   RichTextItemRequest,
   RichTextItemResponse,
 } from "./common"
@@ -170,8 +171,8 @@ type CreateCommentBodyParameters = {
 
 export type CreateCommentParameters = CreateCommentBodyParameters
 
-export type CreateCommentResponse =
-  PartialCommentObjectResponse | CommentObjectResponse
+export type CreateCommentResponse = ResponseMetadata &
+  (PartialCommentObjectResponse | CommentObjectResponse)
 
 /**
  * Create a comment
@@ -205,7 +206,7 @@ type ListCommentsQueryParameters = {
 
 export type ListCommentsParameters = ListCommentsQueryParameters
 
-export type ListCommentsResponse = {
+export type ListCommentsResponse = ResponseMetadata & {
   // Always `list`
   object: "list"
   next_cursor: IdResponse | null
@@ -236,8 +237,8 @@ type GetCommentPathParameters = {
 
 export type GetCommentParameters = GetCommentPathParameters
 
-export type GetCommentResponse =
-  PartialCommentObjectResponse | CommentObjectResponse
+export type GetCommentResponse = ResponseMetadata &
+  (PartialCommentObjectResponse | CommentObjectResponse)
 
 /**
  * Retrieve a comment
@@ -280,8 +281,8 @@ type UpdateCommentBodyParameters = {
 export type UpdateCommentParameters = UpdateCommentPathParameters &
   UpdateCommentBodyParameters
 
-export type UpdateCommentResponse =
-  PartialCommentObjectResponse | CommentObjectResponse
+export type UpdateCommentResponse = ResponseMetadata &
+  (PartialCommentObjectResponse | CommentObjectResponse)
 
 /**
  * Update a comment
@@ -302,8 +303,8 @@ type DeleteCommentPathParameters = {
 
 export type DeleteCommentParameters = DeleteCommentPathParameters
 
-export type DeleteCommentResponse =
-  PartialCommentObjectResponse | CommentObjectResponse
+export type DeleteCommentResponse = ResponseMetadata &
+  (PartialCommentObjectResponse | CommentObjectResponse)
 
 /**
  * Delete a comment

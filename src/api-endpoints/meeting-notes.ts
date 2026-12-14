@@ -6,6 +6,7 @@ import type {
   IdResponse,
   MeetingNoteResultResponse,
   MeetingNotesPropertyFilter,
+  ResponseMetadata,
 } from "./common"
 
 type CreateMeetingNoteBodyParameters = {
@@ -73,14 +74,16 @@ type CreateMeetingNoteBodyParameters = {
 
 export type CreateMeetingNoteParameters = CreateMeetingNoteBodyParameters
 
-export type CreateMeetingNoteResponse =
-  | {
-      // Always "block".
-      object: "block"
-      // The ID of the meeting note block.
-      id: IdResponse
-    }
-  | MeetingNoteResultResponse
+export type CreateMeetingNoteResponse = ResponseMetadata &
+  (
+    | {
+        // Always "block".
+        object: "block"
+        // The ID of the meeting note block.
+        id: IdResponse
+      }
+    | MeetingNoteResultResponse
+  )
 
 /**
  * Create a meeting note
@@ -133,7 +136,7 @@ type QueryMeetingNotesBodyParameters = {
 
 export type QueryMeetingNotesParameters = QueryMeetingNotesBodyParameters
 
-export type QueryMeetingNotesResponse = {
+export type QueryMeetingNotesResponse = ResponseMetadata & {
   // Meeting note block objects.
   results: Array<MeetingNoteResultResponse>
   // Whether additional results exist beyond the returned limit.
@@ -197,7 +200,7 @@ type CreateMeetingNotePageBodyParameters = {
 export type CreateMeetingNotePageParameters =
   CreateMeetingNotePageBodyParameters
 
-export type CreateMeetingNotePageResponse = {
+export type CreateMeetingNotePageResponse = ResponseMetadata & {
   // Always "meeting_note_page_result".
   object: "meeting_note_page_result"
   // The full-page meeting note, as a meeting_notes block.
@@ -252,7 +255,7 @@ type UpdateMeetingNotePageBodyParameters = {
 export type UpdateMeetingNotePageParameters =
   UpdateMeetingNotePagePathParameters & UpdateMeetingNotePageBodyParameters
 
-export type UpdateMeetingNotePageResponse = {
+export type UpdateMeetingNotePageResponse = ResponseMetadata & {
   // Always "meeting_note_page_result".
   object: "meeting_note_page_result"
   // The full-page meeting note, as a meeting_notes block.

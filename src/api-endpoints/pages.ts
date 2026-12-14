@@ -22,6 +22,7 @@ import type {
   PartialUserObjectRequest,
   PartialUserObjectResponse,
   RelationItemPropertyValueResponse,
+  ResponseMetadata,
   RichTextItemRequest,
   RichTextItemResponse,
   RollupFunction,
@@ -462,7 +463,8 @@ type CreatePageBodyParameters = {
 export type CreatePageParameters = CreatePageQueryParameters &
   CreatePageBodyParameters
 
-export type CreatePageResponse = PageObjectResponse | PartialPageObjectResponse
+export type CreatePageResponse = ResponseMetadata &
+  (PageObjectResponse | PartialPageObjectResponse)
 
 /**
  * Create a page
@@ -504,7 +506,8 @@ type GetPageQueryParameters = {
 
 export type GetPageParameters = GetPagePathParameters & GetPageQueryParameters
 
-export type GetPageResponse = PartialPageObjectResponse | PageObjectResponse
+export type GetPageResponse = ResponseMetadata &
+  (PartialPageObjectResponse | PageObjectResponse)
 
 /**
  * Retrieve a page
@@ -559,7 +562,8 @@ export type UpdatePageParameters = UpdatePagePathParameters &
   UpdatePageQueryParameters &
   UpdatePageBodyParameters
 
-export type UpdatePageResponse = PageObjectResponse | PartialPageObjectResponse
+export type UpdatePageResponse = ResponseMetadata &
+  (PageObjectResponse | PartialPageObjectResponse)
 
 /**
  * Update page
@@ -615,7 +619,8 @@ type MovePageBodyParameters = {
 
 export type MovePageParameters = MovePagePathParameters & MovePageBodyParameters
 
-export type MovePageResponse = PartialPageObjectResponse | PageObjectResponse
+export type MovePageResponse = ResponseMetadata &
+  (PartialPageObjectResponse | PageObjectResponse)
 
 /**
  * Move a page
@@ -644,8 +649,8 @@ type GetPagePropertyQueryParameters = {
 export type GetPagePropertyParameters = GetPagePropertyPathParameters &
   GetPagePropertyQueryParameters
 
-export type GetPagePropertyResponse =
-  PropertyItemObjectResponse | PropertyItemListResponse
+export type GetPagePropertyResponse = ResponseMetadata &
+  (PropertyItemObjectResponse | PropertyItemListResponse)
 
 /**
  * Retrieve a page property item
@@ -681,7 +686,7 @@ type GetPageMarkdownQueryParameters = {
 export type GetPageMarkdownParameters = GetPageMarkdownPathParameters &
   GetPageMarkdownQueryParameters
 
-export type GetPageMarkdownResponse = PageMarkdownResponse
+export type GetPageMarkdownResponse = ResponseMetadata & PageMarkdownResponse
 
 /**
  * Retrieve a page as markdown
@@ -826,7 +831,7 @@ type UpdatePageMarkdownBodyParameters = {
 export type UpdatePageMarkdownParameters = UpdatePageMarkdownPathParameters &
   UpdatePageMarkdownBodyParameters
 
-export type UpdatePageMarkdownResponse = PageMarkdownResponse
+export type UpdatePageMarkdownResponse = ResponseMetadata & PageMarkdownResponse
 
 /**
  * Update a page's content as markdown

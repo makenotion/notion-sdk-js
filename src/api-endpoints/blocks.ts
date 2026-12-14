@@ -20,6 +20,7 @@ import type {
   PageWriteNotificationsSchema,
   ParentForBlockBasedObjectResponse,
   PartialUserObjectResponse,
+  ResponseMetadata,
   RichTextItemRequest,
   RichTextItemResponse,
   TextRequest,
@@ -809,7 +810,8 @@ type GetBlockPathParameters = {
 
 export type GetBlockParameters = GetBlockPathParameters
 
-export type GetBlockResponse = PartialBlockObjectResponse | BlockObjectResponse
+export type GetBlockResponse = ResponseMetadata &
+  (PartialBlockObjectResponse | BlockObjectResponse)
 
 /**
  * Retrieve a block
@@ -1070,8 +1072,8 @@ type UpdateBlockBodyParameters =
 export type UpdateBlockParameters = UpdateBlockPathParameters &
   UpdateBlockBodyParameters
 
-export type UpdateBlockResponse =
-  PartialBlockObjectResponse | BlockObjectResponse
+export type UpdateBlockResponse = ResponseMetadata &
+  (PartialBlockObjectResponse | BlockObjectResponse)
 
 /**
  * Update a block
@@ -1125,8 +1127,8 @@ type DeleteBlockPathParameters = {
 
 export type DeleteBlockParameters = DeleteBlockPathParameters
 
-export type DeleteBlockResponse =
-  PartialBlockObjectResponse | BlockObjectResponse
+export type DeleteBlockResponse = ResponseMetadata &
+  (PartialBlockObjectResponse | BlockObjectResponse)
 
 /**
  * Delete a block
@@ -1152,7 +1154,7 @@ type ListBlockChildrenQueryParameters = {
 export type ListBlockChildrenParameters = ListBlockChildrenPathParameters &
   ListBlockChildrenQueryParameters
 
-export type ListBlockChildrenResponse = {
+export type ListBlockChildrenResponse = ResponseMetadata & {
   type: "block"
   block: EmptyObject
   object: "list"
@@ -1189,7 +1191,7 @@ type AppendBlockChildrenBodyParameters = {
 export type AppendBlockChildrenParameters = AppendBlockChildrenPathParameters &
   AppendBlockChildrenBodyParameters
 
-export type AppendBlockChildrenResponse = {
+export type AppendBlockChildrenResponse = ResponseMetadata & {
   type: "block"
   block: EmptyObject
   object: "list"

@@ -1,7 +1,11 @@
 // cspell:disable-file
 // Note: This is a generated file. DO NOT EDIT!
 
-import type { CustomEmojiResponse, IdResponse } from "./common"
+import type {
+  CustomEmojiResponse,
+  IdResponse,
+  ResponseMetadata,
+} from "./common"
 
 type ListCustomEmojisQueryParameters = {
   // If supplied, this endpoint will return a page of results starting after the cursor
@@ -16,7 +20,7 @@ type ListCustomEmojisQueryParameters = {
 
 export type ListCustomEmojisParameters = ListCustomEmojisQueryParameters
 
-export type ListCustomEmojisResponse = {
+export type ListCustomEmojisResponse = ResponseMetadata & {
   // Always `list`
   object: "list"
   // Always `custom_emoji`
