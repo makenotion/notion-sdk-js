@@ -203,16 +203,24 @@ async function importPkcs8Key(
   }
 }
 
+/** Encodes bytes as standard base64 with `btoa`, which every supported runtime provides. */
+export function base64Encode(bytes: Uint8Array): string {
+  let binary = ""
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte)
+  }
+  return btoa(binary)
+}
+
 function encodeJson(value: object): string {
   return base64UrlEncode(new TextEncoder().encode(JSON.stringify(value)))
 }
 
 function base64UrlEncode(bytes: Uint8Array): string {
-  let binary = ""
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte)
-  }
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
+  return base64Encode(bytes)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "")
 }
 
 function base64Decode(base64: string): Uint8Array<ArrayBuffer> {

@@ -474,6 +474,31 @@ describe("Notion SDK Client", () => {
       return JSON.parse(String(firstCallParams?.body))
     }
 
+    it("builds basic auth without Node's Buffer", async () => {
+      const buffer = globalThis.Buffer
+      Reflect.deleteProperty(globalThis, "Buffer")
+      try {
+        await notion.oauth.revoke({
+          client_id: "client_id",
+          client_secret: "secret\u00e9",
+          token: "token",
+        })
+      } finally {
+        Reflect.set(globalThis, "Buffer", buffer)
+      }
+
+      expect(mockFetch).toHaveBeenCalledWith(
+        "https://api.notion.com/v1/oauth/revoke",
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            authorization: `Basic ${Buffer.from(
+              "client_id:secret\u00e9"
+            ).toString("base64")}`,
+          }),
+        })
+      )
+    })
+
     it("calls revoke API with basic auth", async () => {
       await notion.oauth.revoke({
         betas: ["example-2026-11-01"],

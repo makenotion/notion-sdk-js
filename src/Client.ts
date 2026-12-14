@@ -82,6 +82,7 @@ import {
 import type { QueryMeetingNotesParameters } from "./meeting-notes"
 import {
   ACCESS_TOKEN_TYPE,
+  base64Encode,
   createClientAssertion,
   JWT_BEARER_ASSERTION_TYPE,
   OAUTH_TOKEN_BODY_PARAMS,
@@ -477,8 +478,9 @@ export default class Client {
     }
     if (typeof auth === "object") {
       const unencodedCredential = `${auth.client_id}:${auth.client_secret}`
-      const encodedCredential =
-        Buffer.from(unencodedCredential).toString("base64")
+      const encodedCredential = base64Encode(
+        new TextEncoder().encode(unencodedCredential)
+      )
       return { authorization: `Basic ${encodedCredential}` }
     }
     return this.authAsHeaders(auth)
