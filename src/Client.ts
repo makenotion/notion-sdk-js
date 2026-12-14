@@ -652,16 +652,15 @@ export default class Client {
   /**
    * Determines if an error can be retried based on its error code and method.
    * Rate limits (429) and service overloads (529) are always retryable since
-   * the server explicitly asks us to retry. Server and gateway errors (500,
-   * 502, 503, 504) are only retried for idempotent methods (GET, DELETE) to
-   * avoid duplicate side effects.
+   * the server explicitly asks us to retry. Server errors (500, 503) are only
+   * retried for idempotent methods (GET, DELETE) to avoid duplicate side
+   * effects. Gateway errors (502, 504) are only retried for GET: the API may
+   * have finished the request, so a replayed DELETE could fail with a 404.
    */
   private canRetry(error: unknown, method: Method): boolean {
-    const isIdempotent = method === "get" || method === "delete"
-
     // A proxy in front of the API can answer 502 or 504 without a JSON body.
     if (UnknownHTTPResponseError.isUnknownHTTPResponseError(error)) {
-      return isIdempotent && (error.status === 502 || error.status === 504)
+      return method === "get" && (error.status === 502 || error.status === 504)
     }
 
     if (!APIResponseError.isAPIResponseError(error)) {
@@ -676,12 +675,15 @@ export default class Client {
       return true
     }
 
+    if (error.code === APIErrorCode.GatewayTimeout) {
+      return method === "get"
+    }
+
     // Server errors only retry for idempotent methods
-    if (isIdempotent) {
+    if (method === "get" || method === "delete") {
       return (
         error.code === APIErrorCode.InternalServerError ||
-        error.code === APIErrorCode.ServiceUnavailable ||
-        error.code === APIErrorCode.GatewayTimeout
+        error.code === APIErrorCode.ServiceUnavailable
       )
     }
 
@@ -695,7 +697,7 @@ export default class Client {
    */
   private calculateRetryDelay(error: unknown, attempt: number): number {
     // Try to get retry-after from the error headers
-    if (APIResponseError.isAPIResponseError(error)) {
+    if (isHTTPResponseError(error)) {
       const retryAfterMs = this.parseRetryAfterHeader(error.headers)
       if (retryAfterMs !== undefined) {
         return Math.min(retryAfterMs, this.#maxRetryDelayMs)
