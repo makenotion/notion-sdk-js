@@ -1670,6 +1670,76 @@ describe("Notion SDK Client", () => {
       expect(mockFetch).toHaveBeenCalledTimes(2)
     })
 
+    it.each([502, 504])(
+      "retries GET on a bare gateway error (%i)",
+      async status => {
+        mockFetch
+          .mockResolvedValueOnce(
+            mockRawResponse({
+              status,
+              body: "<html>Bad gateway</html>",
+              headers: { "content-type": "text/html" },
+            })
+          )
+          .mockResolvedValueOnce(mockResponse("success"))
+
+        const notion = new Client({
+          fetch: mockFetch,
+          retry: { maxRetries: 2, initialRetryDelayMs: 1000 },
+        })
+        const promise = notion.blocks.retrieve({ block_id: TEST_BLOCK_ID })
+
+        await jest.advanceTimersByTimeAsync(2000)
+        await promise
+
+        expect(mockFetch).toHaveBeenCalledTimes(2)
+      }
+    )
+
+    it("retries GET on gateway timeout (504 with an API error body)", async () => {
+      mockFetch
+        .mockResolvedValueOnce(
+          mockRawResponse({
+            status: 504,
+            body: JSON.stringify({
+              code: "gateway_timeout",
+              message: "Gateway timeout",
+            }),
+          })
+        )
+        .mockResolvedValueOnce(mockResponse("success"))
+
+      const notion = new Client({
+        fetch: mockFetch,
+        retry: { maxRetries: 2, initialRetryDelayMs: 1000 },
+      })
+      const promise = notion.blocks.retrieve({ block_id: TEST_BLOCK_ID })
+
+      await jest.advanceTimersByTimeAsync(2000)
+      await promise
+
+      expect(mockFetch).toHaveBeenCalledTimes(2)
+    })
+
+    it("does not retry POST on a bare gateway error (502)", async () => {
+      mockFetch.mockResolvedValue(
+        mockRawResponse({ status: 502, body: "<html>Bad gateway</html>" })
+      )
+
+      const notion = new Client({
+        fetch: mockFetch,
+        retry: { maxRetries: 2, initialRetryDelayMs: 1000 },
+      })
+
+      await expect(
+        notion.pages.create({
+          parent: { page_id: TEST_BLOCK_ID },
+          properties: {},
+        })
+      ).rejects.toMatchObject({ name: "UnknownHTTPResponseError", status: 502 })
+      expect(mockFetch).toHaveBeenCalledTimes(1)
+    })
+
     it("does not retry on validation error (400)", async () => {
       mockFetch.mockResolvedValue(mockResponse("validation_error"))
 
