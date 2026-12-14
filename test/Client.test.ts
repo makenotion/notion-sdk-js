@@ -1987,6 +1987,25 @@ describe("Notion SDK Client", () => {
       expect(url).toContain("filter=database")
     })
 
+    it("sends URLSearchParams query parameters", async () => {
+      const notion = new Client({ fetch: mockFetch })
+
+      await notion.request({
+        path: "blocks/123",
+        method: "get",
+        query: new URLSearchParams([
+          ["page_size", "5"],
+          ["filter_properties", "a"],
+          ["filter_properties", "b"],
+        ]),
+      })
+
+      const url = mockFetch.mock.calls[0]?.[0] as string
+      expect(url).toBe(
+        "https://api.notion.com/v1/blocks/123?page_size=5&filter_properties=a&filter_properties=b"
+      )
+    })
+
     it("omits null query parameters", async () => {
       const notion = new Client({ fetch: mockFetch })
 
