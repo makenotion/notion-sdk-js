@@ -470,6 +470,8 @@ console.log(JSON.stringify(response, null, 2))
 
 `notion.request<ResponseBody>({...})` uses `ResponseBody` as the expected response type. It does not validate that type at runtime.
 
+Pass query parameters with `query`, not in `path`. `request()` throws `InvalidPathParameterError` if `path` contains `..` or a raw `?` or `#`. Percent-encode `?` and `#` when they are part of an ID.
+
 Use `formDataParams` for endpoints that take a file. For example, to upload a skill archive to a page in a Skills database:
 
 ```ts
