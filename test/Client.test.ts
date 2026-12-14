@@ -1373,6 +1373,87 @@ describe("Notion SDK Client", () => {
       expect(mockFetch).not.toHaveBeenCalled()
     })
 
+    it("rejects page_id containing # that would drop the property path", async () => {
+      await expect(
+        notion.pages.properties.retrieve({
+          page_id: `${TEST_BLOCK_ID}#`,
+          property_id: "title",
+        })
+      ).rejects.toThrow(InvalidPathParameterError)
+
+      expect(mockFetch).not.toHaveBeenCalled()
+    })
+
+    it("rejects page_id containing ? that would move the path into the query", async () => {
+      await expect(
+        notion.pages.properties.retrieve({
+          page_id: `${TEST_BLOCK_ID}?x=1`,
+          property_id: "title",
+        })
+      ).rejects.toThrow(InvalidPathParameterError)
+
+      expect(mockFetch).not.toHaveBeenCalled()
+    })
+
+    it("rejects block_id containing # on append children", async () => {
+      await expect(
+        notion.blocks.children.append({
+          block_id: `${TEST_BLOCK_ID}#`,
+          children: [],
+        })
+      ).rejects.toThrow(InvalidPathParameterError)
+
+      expect(mockFetch).not.toHaveBeenCalled()
+    })
+
+    it("rejects view_id containing # on view query delete", async () => {
+      await expect(
+        notion.views.queries.delete({
+          view_id: `${TEST_BLOCK_ID}#`,
+          query_id: "query-1",
+        })
+      ).rejects.toThrow(InvalidPathParameterError)
+
+      expect(mockFetch).not.toHaveBeenCalled()
+    })
+
+    it("rejects page_id containing # on a handwritten endpoint method", async () => {
+      await expect(
+        notion.pages.retrieveMarkdown({ page_id: `${TEST_BLOCK_ID}#` })
+      ).rejects.toThrow(InvalidPathParameterError)
+
+      expect(mockFetch).not.toHaveBeenCalled()
+    })
+
+    it("rejects # with invalid percent-encoding after encoded traversal", async () => {
+      await expect(
+        notion.pages.retrieve({ page_id: "%2e%2e/users#%ZZ" })
+      ).rejects.toThrow(InvalidPathParameterError)
+
+      expect(mockFetch).not.toHaveBeenCalled()
+    })
+
+    it("rejects ? in a custom request path", async () => {
+      await expect(
+        notion.request({ path: "search?query=x", method: "post" })
+      ).rejects.toThrow(InvalidPathParameterError)
+
+      expect(mockFetch).not.toHaveBeenCalled()
+    })
+
+    it("allows percent-encoded property IDs", async () => {
+      // cspell:ignore UPp
+      await notion.pages.properties.retrieve({
+        page_id: TEST_BLOCK_ID,
+        property_id: "%3AUPp%3F%23",
+      })
+
+      expect(mockFetch).toHaveBeenCalledWith(
+        `https://api.notion.com/v1/pages/${TEST_BLOCK_ID}/properties/%3AUPp%3F%23`,
+        expect.anything()
+      )
+    })
+
     it("allows valid UUIDs", async () => {
       await notion.blocks.retrieve({ block_id: TEST_BLOCK_ID })
 
