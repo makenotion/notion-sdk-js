@@ -17,6 +17,7 @@ import {
   isNotionClientError,
   type NotionClientError,
   RequestTimeoutError,
+  UnknownHTTPResponseError,
   validateRequestPath,
 } from "./errors"
 import {
@@ -82,6 +83,7 @@ import {
 import type { QueryMeetingNotesParameters } from "./meeting-notes"
 import {
   ACCESS_TOKEN_TYPE,
+  base64Encode,
   createClientAssertion,
   JWT_BEARER_ASSERTION_TYPE,
   OAUTH_TOKEN_BODY_PARAMS,
@@ -392,7 +394,10 @@ export default class Client {
    */
   private buildRequestUrl(path: string, query: QueryParams | undefined): URL {
     const url = new URL(`${this.#prefixUrl}${path}`)
-    if (query) {
+    if (query instanceof URLSearchParams) {
+      // Object.entries() would yield nothing for a URLSearchParams.
+      query.forEach((value, key) => url.searchParams.append(key, value))
+    } else if (query) {
       for (const [key, value] of Object.entries(query)) {
         // Skip `null` for the same reason as `undefined`: callers pipe
         // `next_cursor` (which can be `null`) back as `start_cursor`, and a
@@ -474,8 +479,9 @@ export default class Client {
     }
     if (typeof auth === "object") {
       const unencodedCredential = `${auth.client_id}:${auth.client_secret}`
-      const encodedCredential =
-        Buffer.from(unencodedCredential).toString("base64")
+      const encodedCredential = base64Encode(
+        new TextEncoder().encode(unencodedCredential)
+      )
       return { authorization: `Basic ${encodedCredential}` }
     }
     return this.authAsHeaders(auth)
@@ -648,9 +654,15 @@ export default class Client {
    * Rate limits (429) and service overloads (529) are always retryable since
    * the server explicitly asks us to retry. Server errors (500, 503) are only
    * retried for idempotent methods (GET, DELETE) to avoid duplicate side
-   * effects.
+   * effects. Gateway errors (502, 504) are only retried for GET: the API may
+   * have finished the request, so a replayed DELETE could fail with a 404.
    */
   private canRetry(error: unknown, method: Method): boolean {
+    // A proxy in front of the API can answer 502 or 504 without a JSON body.
+    if (UnknownHTTPResponseError.isUnknownHTTPResponseError(error)) {
+      return method === "get" && (error.status === 502 || error.status === 504)
+    }
+
     if (!APIResponseError.isAPIResponseError(error)) {
       return false
     }
@@ -663,9 +675,12 @@ export default class Client {
       return true
     }
 
+    if (error.code === APIErrorCode.GatewayTimeout) {
+      return method === "get"
+    }
+
     // Server errors only retry for idempotent methods
-    const isIdempotent = method === "get" || method === "delete"
-    if (isIdempotent) {
+    if (method === "get" || method === "delete") {
       return (
         error.code === APIErrorCode.InternalServerError ||
         error.code === APIErrorCode.ServiceUnavailable
@@ -682,7 +697,7 @@ export default class Client {
    */
   private calculateRetryDelay(error: unknown, attempt: number): number {
     // Try to get retry-after from the error headers
-    if (APIResponseError.isAPIResponseError(error)) {
+    if (isHTTPResponseError(error)) {
       const retryAfterMs = this.parseRetryAfterHeader(error.headers)
       if (retryAfterMs !== undefined) {
         return Math.min(retryAfterMs, this.#maxRetryDelayMs)

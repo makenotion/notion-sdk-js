@@ -474,6 +474,31 @@ describe("Notion SDK Client", () => {
       return JSON.parse(String(firstCallParams?.body))
     }
 
+    it("builds basic auth without Node's Buffer", async () => {
+      const buffer = globalThis.Buffer
+      Reflect.deleteProperty(globalThis, "Buffer")
+      try {
+        await notion.oauth.revoke({
+          client_id: "client_id",
+          client_secret: "secret\u00e9",
+          token: "token",
+        })
+      } finally {
+        Reflect.set(globalThis, "Buffer", buffer)
+      }
+
+      expect(mockFetch).toHaveBeenCalledWith(
+        "https://api.notion.com/v1/oauth/revoke",
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            authorization: `Basic ${Buffer.from(
+              "client_id:secret\u00e9"
+            ).toString("base64")}`,
+          }),
+        })
+      )
+    })
+
     it("calls revoke API with basic auth", async () => {
       await notion.oauth.revoke({
         betas: ["example-2026-11-01"],
@@ -1726,6 +1751,118 @@ describe("Notion SDK Client", () => {
       expect(mockFetch).toHaveBeenCalledTimes(2)
     })
 
+    it.each([502, 504])(
+      "retries GET on a bare gateway error (%i)",
+      async status => {
+        mockFetch
+          .mockResolvedValueOnce(
+            mockRawResponse({
+              status,
+              body: "<html>Bad gateway</html>",
+              headers: { "content-type": "text/html" },
+            })
+          )
+          .mockResolvedValueOnce(mockResponse("success"))
+
+        const notion = new Client({
+          fetch: mockFetch,
+          retry: { maxRetries: 2, initialRetryDelayMs: 1000 },
+        })
+        const promise = notion.blocks.retrieve({ block_id: TEST_BLOCK_ID })
+
+        await jest.advanceTimersByTimeAsync(2000)
+        await promise
+
+        expect(mockFetch).toHaveBeenCalledTimes(2)
+      }
+    )
+
+    it("retries GET on gateway timeout (504 with an API error body)", async () => {
+      mockFetch
+        .mockResolvedValueOnce(
+          mockRawResponse({
+            status: 504,
+            body: JSON.stringify({
+              code: "gateway_timeout",
+              message: "Gateway timeout",
+            }),
+          })
+        )
+        .mockResolvedValueOnce(mockResponse("success"))
+
+      const notion = new Client({
+        fetch: mockFetch,
+        retry: { maxRetries: 2, initialRetryDelayMs: 1000 },
+      })
+      const promise = notion.blocks.retrieve({ block_id: TEST_BLOCK_ID })
+
+      await jest.advanceTimersByTimeAsync(2000)
+      await promise
+
+      expect(mockFetch).toHaveBeenCalledTimes(2)
+    })
+
+    it("waits for Retry-After on a bare gateway error", async () => {
+      mockFetch
+        .mockResolvedValueOnce(
+          mockRawResponse({
+            status: 502,
+            body: "<html>Bad gateway</html>",
+            headers: { "retry-after": "10" },
+          })
+        )
+        .mockResolvedValueOnce(mockResponse("success"))
+
+      const notion = new Client({ fetch: mockFetch, retry: { maxRetries: 2 } })
+      const promise = notion.blocks.retrieve({ block_id: TEST_BLOCK_ID })
+
+      await jest.advanceTimersByTimeAsync(9000)
+      expect(mockFetch).toHaveBeenCalledTimes(1)
+      await jest.advanceTimersByTimeAsync(1000)
+      await promise
+
+      expect(mockFetch).toHaveBeenCalledTimes(2)
+    })
+
+    it.each([
+      {
+        name: "DELETE on a bare 504",
+        response: { status: 504, body: "<html>Gateway timeout</html>" },
+        call: (notion: Client) =>
+          notion.blocks.delete({ block_id: TEST_BLOCK_ID }),
+      },
+      {
+        name: "PATCH on gateway_timeout",
+        response: {
+          status: 504,
+          body: JSON.stringify({ code: "gateway_timeout", message: "Timeout" }),
+        },
+        call: (notion: Client) =>
+          notion.pages.update({ page_id: TEST_BLOCK_ID, properties: {} }),
+      },
+      {
+        name: "POST on a bare 502",
+        response: { status: 502, body: "<html>Bad gateway</html>" },
+        call: (notion: Client) =>
+          notion.pages.create({
+            parent: { page_id: TEST_BLOCK_ID },
+            properties: {},
+          }),
+      },
+    ])("does not retry $name", async ({ response, call }) => {
+      mockFetch.mockResolvedValue(mockRawResponse(response))
+
+      const notion = new Client({
+        fetch: mockFetch,
+        retry: { maxRetries: 2, initialRetryDelayMs: 1000 },
+      })
+
+      await expect(call(notion)).rejects.toMatchObject({
+        status: response.status,
+      })
+      expect(mockFetch).toHaveBeenCalledTimes(1)
+    })
+
     it("does not retry on validation error (400)", async () => {
       mockFetch.mockResolvedValue(mockResponse("validation_error"))
 
@@ -2066,6 +2203,25 @@ describe("Notion SDK Client", () => {
       const url = mockFetch.mock.calls[0]?.[0] as string
       expect(url).toContain("filter=page")
       expect(url).toContain("filter=database")
+    })
+
+    it("sends URLSearchParams query parameters", async () => {
+      const notion = new Client({ fetch: mockFetch })
+
+      await notion.request({
+        path: "blocks/123",
+        method: "get",
+        query: new URLSearchParams([
+          ["page_size", "5"],
+          ["filter_properties", "a"],
+          ["filter_properties", "b"],
+        ]),
+      })
+
+      const url = mockFetch.mock.calls[0]?.[0] as string
+      expect(url).toBe(
+        "https://api.notion.com/v1/blocks/123?page_size=5&filter_properties=a&filter_properties=b"
+      )
     })
 
     it("omits null query parameters", async () => {

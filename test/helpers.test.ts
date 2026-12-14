@@ -7,6 +7,7 @@ import {
   isFullDataSource,
   isFullPage,
   isFullPageOrDataSource,
+  isFullUser,
   iterateAllDataSourceRows,
   iterateDataSourceTemplates,
   iteratePaginatedAPI,
@@ -16,12 +17,15 @@ import type {
   BlockObjectResponse,
   DatabaseObjectResponse,
   DataSourceObjectResponse,
+  GroupObjectResponse,
   PageObjectResponse,
+  PeoplePropertyItemObjectResponse,
   PartialBlockObjectResponse,
   PartialDatabaseObjectResponse,
   PartialDataSourceObjectResponse,
   PartialPageObjectResponse,
   PartialUserObjectResponse,
+  UserObjectResponse,
 } from "../src"
 
 describe("Notion API helpers", () => {
@@ -763,6 +767,40 @@ describe("Notion API helpers", () => {
       it("Returns false for a partial page and a partial data source", () => {
         expect(isFullPageOrDataSource(partialPage)).toBe(false)
         expect(isFullPageOrDataSource(partialDataSource)).toBe(false)
+      })
+    })
+
+    describe(isFullUser, () => {
+      const fullUser: UserObjectResponse = {
+        object: "user",
+        id: "user-id",
+        type: "person",
+        person: { email: "ada@example.com" },
+        name: "Ada Lovelace",
+        avatar_url: null,
+      }
+      const group: GroupObjectResponse = {
+        object: "group",
+        id: "group-id",
+        name: "Engineering",
+      }
+
+      it("Returns true for a full user", () => {
+        expect(isFullUser(fullUser)).toBe(true)
+      })
+
+      it("Returns false for a partial user", () => {
+        expect(isFullUser(user)).toBe(false)
+      })
+
+      it("Returns false for a group from a people property item", () => {
+        const item: PeoplePropertyItemObjectResponse = {
+          object: "property_item",
+          id: "people-id",
+          type: "people",
+          people: group,
+        }
+        expect(isFullUser(item.people)).toBe(false)
       })
     })
   })

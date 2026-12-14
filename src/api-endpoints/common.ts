@@ -1,11 +1,413 @@
 // cspell:disable-file
 // Note: This is a generated file. DO NOT EDIT!
 
+export type AgentConnectionResponse =
+  | {
+      // Always `notion`
+      type: "notion"
+      name: string
+      account: null
+      permissions: Array<{
+        target:
+          | {
+              // Always `page`
+              type: "page"
+              id: string
+            }
+          | {
+              // Always `database_property`
+              type: "database_property"
+              data_source_id: string
+              property_id: string
+            }
+          | {
+              // Always `agent`
+              type: "agent"
+              id: string
+            }
+          | {
+              // Always `workspace`
+              type: "workspace"
+            }
+          | {
+              // Always `owner_private_pages`
+              type: "owner_private_pages"
+            }
+          | {
+              // Always `web_search`
+              type: "web_search"
+              // Domains web search is restricted to, or null when unrestricted.
+              allowed_domains: Array<string> | null
+            }
+          | {
+              // Always `notion_help_docs_search`
+              type: "notion_help_docs_search"
+            }
+        // Content roles ("reader" | "comment_only" | "read_and_write" | "editor") for scoped
+        // targets, or search verbs ("allow" | "disallow") for the search targets.
+        scopes: Array<string>
+      }>
+    }
+  | {
+      // Always `slack`
+      type: "slack"
+      name: string
+      // The linked Slack workspace, null when none is linked, or "hidden" when the caller
+      // lacks edit access to the agent.
+      account:
+        | {
+            // Always `slack_workspace`
+            type: "slack_workspace"
+            team_id: string
+          }
+        | "hidden"
+        | null
+      permissions: Array<{
+        target:
+          | {
+              // Always `slack_channel`
+              type: "slack_channel"
+              id: string
+            }
+          | {
+              // Always `slack_all_public_channels`
+              type: "slack_all_public_channels"
+            }
+          | {
+              // Always `slack_all_channels`
+              type: "slack_all_channels"
+            }
+        // Slack verbs granted on this target ("read" | "write" | "reply_in_thread" | "react").
+        scopes: Array<string>
+      }>
+    }
+  | {
+      // Always `discord`
+      type: "discord"
+      name: string
+      // The linked Discord server, null when none is linked, or "hidden" when the caller lacks
+      // edit access to the agent.
+      account:
+        | {
+            // Always `discord_server`
+            type: "discord_server"
+            id: string
+          }
+        | "hidden"
+        | null
+      permissions: Array<{
+        target:
+          | {
+              // Always `discord_channel`
+              type: "discord_channel"
+              id: string
+            }
+          | {
+              // Always `discord_all_channels`
+              type: "discord_all_channels"
+            }
+        // Discord verbs granted on this target ("read" | "write" | "reply_in_thread" | "react").
+        scopes: Array<string>
+      }>
+    }
+  | {
+      // Always `mcp_server`
+      type: "mcp_server"
+      name: string
+      // The MCP server host, null when none is linked, or "hidden" when the caller lacks edit
+      // access to the agent.
+      account:
+        | {
+            // Always `mcp_server`
+            type: "mcp_server"
+            // The MCP server host (never the full URL, which can carry credentials or private path
+            // components).
+            server_host: string
+          }
+        | "hidden"
+        | null
+      // The tools the agent may call, null when all tools are enabled (including any the
+      // server adds later), or "hidden" when the caller lacks edit access to the agent.
+      enabled_tools:
+        Array<{ name: string; title: string | null }> | "hidden" | null
+      // Whether read / write tool calls run without a confirmation step.
+      run_tools_automatically: {
+        // Whether read tool calls run without a confirmation step.
+        read: boolean
+        // Whether write tool calls run without a confirmation step.
+        write: boolean
+      }
+    }
+  | {
+      // Always `custom_mcp_server`
+      type: "custom_mcp_server"
+      name: string
+      // The MCP server host, null when none is linked, or "hidden" when the caller lacks edit
+      // access to the agent.
+      account:
+        | {
+            // Always `mcp_server`
+            type: "mcp_server"
+            // The MCP server host (never the full URL, which can carry credentials or private path
+            // components).
+            server_host: string
+          }
+        | "hidden"
+        | null
+      // The tools the agent may call, null when all tools are enabled (including any the
+      // server adds later), or "hidden" when the caller lacks edit access to the agent.
+      enabled_tools:
+        Array<{ name: string; title: string | null }> | "hidden" | null
+      // Whether read / write tool calls run without a confirmation step.
+      run_tools_automatically: {
+        // Whether read tool calls run without a confirmation step.
+        read: boolean
+        // Whether write tool calls run without a confirmation step.
+        write: boolean
+      }
+    }
+  | {
+      // The connector's machine name (e.g. "github", "google_drive").
+      type:
+        | "asana"
+        | "box"
+        | "calendar"
+        | "computer"
+        | "confluence"
+        | "cursor"
+        | "feedback"
+        | "files"
+        | "fs"
+        | "github"
+        | "gmail"
+        | "google_calendar"
+        | "google_drive"
+        | "google_drive_oauth"
+        | "gtm"
+        | "helpdocs"
+        | "images"
+        | "jira"
+        | "linear"
+        | "mail"
+        | "marketplace"
+        | "memory"
+        | "microsoft_teams"
+        | "microsoft_teams_oauth"
+        | "outlook"
+        | "salesforce"
+        | "search"
+        | "security"
+        | "sharepoint"
+        | "sharepoint_oauth"
+        | "shopify"
+        | "skills"
+        | "system"
+        | "test"
+        | "web"
+        | "webhooks"
+        | "worker"
+        | "workers"
+      name: string
+      // The provider-side account identifier, null when none is linked, or "hidden" when the
+      // caller lacks edit access to the agent.
+      account: string | null
+      permissions: Array<{
+        target: { type: string; id: string }
+        // The scopes granted on this target.
+        scopes: Array<string>
+      }>
+    }
+
+export type AgentIconResponse =
+  | PageIconResponse
+  | {
+      // Type of icon. In this case, a custom agent avatar.
+      type: "custom_agent_avatar"
+      // The static and animated URLs for the agent avatar.
+      custom_agent_avatar: {
+        // The URL of the static custom agent avatar.
+        static_url: string
+        // The URL of the animated custom agent avatar.
+        animated_url: string
+      }
+    }
+
 type AgentIdParentForBlockBasedObjectResponse = {
   // The parent type.
   type: "agent_id"
   // The ID of the parent agent.
   agent_id: IdResponse
+}
+
+export type AgentModelResponse =
+  | {
+      // Always `auto`
+      mode: "auto"
+    }
+  | {
+      // Always `pinned`
+      mode: "pinned"
+      // The public model this agent maps to (e.g. "claude-sonnet-5"), or null for a
+      // pre-release / early-access model.
+      id: string | null
+    }
+
+export type AgentNestedFilter =
+  { and: Array<AgentPropertyFilter> } | { or: Array<AgentPropertyFilter> }
+
+export type AgentObjectResponse = {
+  // Always `agent`
+  object: "agent"
+  id: IdResponse | "notion_ai"
+  // What kind of agent this is: "notion_ai" is the personal agent; "custom_agent" is a
+  // standalone agent you chat with; "autofill_custom_agent" fills a database property;
+  // "external" runs through an external provider.
+  agent_type:
+    "notion_ai" | "custom_agent" | "autofill_custom_agent" | "external"
+  name: string
+  description: string | null
+  instructions_page_id: IdResponse | null
+  icon: AgentIconResponse | null
+  // The model the agent runs on: auto (Notion selects) or a pinned model.
+  model: AgentModelResponse
+  // Integrations the agent is connected to (Notion, Slack, Discord, MCP servers, and other
+  // connectors), each with an account and per-target permissions.
+  connections: Array<AgentConnectionResponse>
+  // "active" when the agent can run; "disabled" when it is paused (see pause_reason);
+  // "deleted" when it has been removed.
+  status: "active" | "disabled" | "deleted"
+  // Why the agent is paused when status is "disabled" (e.g. "credit_limit",
+  // "disabled_from_workspace_settings"); null when active.
+  pause_reason:
+    | "run_limit"
+    | "credit_limit"
+    | "runaway_credit_usage"
+    | "workspace_credit_limit"
+    | "owner_allowance_limit"
+    | "failure_limit"
+    | "mark_session_failed_autopause"
+    | "disabled_from_workspace_settings"
+    | "disabled_from_workspace_settings_but_resumable"
+    | "disabled_from_api"
+    | "disabled_from_agent_settings"
+    | "disabled_due_to_no_members_with_access"
+    | "disabled_due_to_lack_of_editors"
+    | "disabled_by_notion"
+    | "internal_error"
+    | "needs_user_review"
+    | "tool_unavailable"
+    | null
+  created_by: {
+    // Always `user`
+    object: "user"
+    // Always `user`
+    type: "user"
+    // The ID of the user that created this agent.
+    id: IdResponse
+  } | null
+  version: AgentVersionResponse | null
+  agent_version: AgentVersionResponse | null
+  // Whether the draft has edits not yet in the published version, or "hidden" when the
+  // caller lacks edit access to the agent.
+  has_unpublished_changes: boolean | "hidden"
+  // ISO 8601 timestamp of the agent's most recent run, null if it has never run, or
+  // "hidden" when the caller lacks edit access to the agent.
+  last_run_time: string | "hidden" | null
+  // ISO 8601 timestamp of the agent's most recent run, null if it has never run, or
+  // "hidden" when the caller lacks edit access to the agent.
+  last_run_at: string | "hidden" | null
+  // The per-agent credit limit that applies to this agent, null when uncapped, or "hidden"
+  // when the caller lacks full access to the agent. This is the effective limit computed
+  // at runtime, folding in both the agent's own limit and any workspace-admin default.
+  credit_limit: number | "hidden" | null
+  // The agent's configured triggers, each with a machine type, an enabled flag, and (for
+  // recurrence triggers) a structured schedule.
+  triggers: Array<AgentTriggerResponse>
+  // Whether this agent is in the caller's personal favorites, or null when the caller has
+  // no personal favorites scope.
+  is_favorited: boolean | null
+  // Date and time when this agent was created.
+  created_time?: string
+  // Date and time when this agent was last edited.
+  last_edited_time?: string
+  // The agent's inline instructions when verbose=true, or null when its instructions are
+  // stored on a page.
+  instructions?: string | null
+}
+
+export type AgentPropertyFilter =
+  | { property: "id"; id: { equals: string } }
+  | {
+      property: "agent_type"
+      string: { equals: "notion_ai" | "custom_agent" | "autofill_custom_agent" }
+    }
+  | { property: "created_by"; people: { contains: string } }
+  | { property: "created_time"; date: { after?: string; before?: string } }
+  | { property: "favorited"; checkbox: { equals: boolean } }
+  | { property: "connections"; mcp_server: { contains: string } }
+  | {
+      property: "status"
+      status: { in: Array<"active" | "disabled" | "deleted"> }
+    }
+  | { property: "model_mode"; select: { equals: "auto" | "pinned" } }
+  | { property: "agent_version"; number: { equals: number } }
+  | { property: "last_run_at"; date: { after?: string; before?: string } }
+
+export type AgentTriggerResponse = {
+  // Machine trigger type (e.g. "notion.agent.mentioned", "recurrence",
+  // "slack.reaction.added").
+  type: string
+  // Whether this trigger is currently enabled.
+  enabled: boolean
+  // Structured recurrence cadence. Present only for recurrence triggers.
+  schedule?: {
+    // Base cadence unit ("hour" | "day" | "week" | "month" | "year").
+    frequency: string
+    // Multiplier on the frequency (e.g. every 2 weeks).
+    interval: number
+    // Days of the week the schedule runs (e.g. "monday"). Present for weekly cadences and
+    // monthly weekday restrictions.
+    weekdays?: Array<string>
+    // Days of the month the schedule runs. Present for monthly monthday restrictions.
+    monthdays?: Array<number>
+    // Week-of-month ordinals for a monthly weekday restriction (e.g. [2, 3] for the 2nd and
+    // 3rd occurrence); -1 means the last week.
+    week_numbers?: Array<number>
+    // Hour of day (0–23) the schedule runs.
+    hour?: number
+    // Minute of the hour (0–59) the schedule runs.
+    minute?: number
+    // IANA timezone (e.g. "America/New_York").
+    timezone?: string
+    // ISO 8601 timestamp the schedule starts from.
+    start_date?: string
+    // When the schedule stops, when it is bounded.
+    end?:
+      | {
+          // Always `date`
+          type: "date"
+          // ISO 8601 timestamp when the schedule stops.
+          end_at: string
+        }
+      | {
+          // Always `count`
+          type: "count"
+          // Number of occurrences after which the schedule stops.
+          occurrences: number
+        }
+  }
+  // Remaining per-type trigger configuration (e.g. watched channel ids, reaction config),
+  // keys in snake_case. Present only when the trigger carries such state.
+  config?: Record<string, Record<string, never>>
+}
+
+export type AgentVersionResponse = {
+  // The ID of the published artifact.
+  id: IdResponse
+  // The version number.
+  number: number
+  // The ISO 8601 timestamp when this version was published.
+  published_at: string
 }
 
 type AnnotationRequest = {
@@ -977,6 +1379,71 @@ type MapViewConfigRequest = {
   map_by?: string | null
   // Property visibility and display configuration on map pin cards. Pass null to clear.
   properties?: Array<ViewPropertyConfigRequest> | null
+}
+
+export type MeetingNoteResultResponse = {
+  // Always "block".
+  object: "block"
+  // The ID of the meeting note block.
+  id: IdResponse
+  // Always "meeting_notes".
+  type: "meeting_notes"
+  // Meeting note content fields.
+  meeting_notes: {
+    // Whether this is a full-page meeting note.
+    is_full_page: boolean
+    // Title of the meeting note as rich text.
+    title?: Array<RichTextItemResponse>
+    // Current processing status of the meeting note transcription.
+    status?:
+      | "transcription_not_started"
+      | "transcription_paused"
+      | "transcription_in_progress"
+      | "transcription_failed"
+      | "summary_in_progress"
+      | "notes_ready"
+    // Block IDs for each tab (summary, notes, transcript).
+    children?: {
+      // Block ID of the AI summary tab.
+      summary_block_id?: IdResponse
+      // Block ID of the meeting notes tab.
+      notes_block_id?: IdResponse
+      // Block ID of the transcript tab.
+      transcript_block_id?: IdResponse
+    }
+    // Calendar event metadata associated with this meeting note.
+    calendar_event?: {
+      // ISO-8601 start time of the calendar event.
+      start_time: string
+      // ISO-8601 end time of the calendar event.
+      end_time: string
+      // ID of the calendar event, as returned by the calendar tools.
+      event_id?: string
+      // List of attendee user IDs.
+      attendees?: Array<IdResponse>
+    }
+    // Start and end times of the actual recording.
+    recording?: {
+      // ISO-8601 timestamp when the recording started.
+      start_time?: string
+      // ISO-8601 timestamp when the recording ended.
+      end_time?: string
+    }
+  }
+  // ISO-8601 timestamp when this meeting note was created.
+  created_time: string
+  // ISO-8601 timestamp when this meeting note was last edited.
+  last_edited_time: string
+  // User who created this meeting note.
+  created_by: PartialUserObjectResponse
+  // User who last edited this meeting note.
+  last_edited_by: PartialUserObjectResponse
+  // Whether this block has child blocks.
+  has_children: boolean
+  // Whether this meeting note is in the trash.
+  in_trash: boolean
+  /** @deprecated Use `in_trash` instead. Present for backwards compatibility with API versions prior to 2026-03-11. */
+  archived: boolean
 }
 
 export type MeetingNotesPropertyFilter = {
@@ -1959,6 +2426,83 @@ export type SessionAgentIdFilter = {
   }
 }
 
+export type SessionEventIdFilter = {
+  property: "id"
+  string: { equals: string }
+}
+
+type SessionEventInnerNestedFilter =
+  | SessionEventIdFilter
+  | SessionEventTypeFilter
+  | SessionEventSequenceFilter
+  | SessionEventTimestampFilter
+  | {
+      and: Array<
+        | SessionEventIdFilter
+        | SessionEventTypeFilter
+        | SessionEventSequenceFilter
+        | SessionEventTimestampFilter
+      >
+    }
+  | {
+      or: Array<
+        | SessionEventIdFilter
+        | SessionEventTypeFilter
+        | SessionEventSequenceFilter
+        | SessionEventTimestampFilter
+      >
+    }
+
+export type SessionEventNestedFilter =
+  | SessionEventIdFilter
+  | SessionEventTypeFilter
+  | SessionEventSequenceFilter
+  | SessionEventTimestampFilter
+  | { and: Array<SessionEventInnerNestedFilter> }
+  | { or: Array<SessionEventInnerNestedFilter> }
+
+export type SessionEventSequenceFilter = {
+  property: "sequence"
+  number: {
+    greater_than?: number
+    greater_than_or_equal_to?: number
+    less_than?: number
+    less_than_or_equal_to?: number
+  }
+}
+
+export type SessionEventTimestampFilter = {
+  property: "created_at"
+  timestamp: {
+    equals?: string
+    before?: string
+    after?: string
+    on_or_before?: string
+    on_or_after?: string
+  }
+}
+
+export type SessionEventTypeFilter = {
+  property: "type"
+  event_type: {
+    equals?:
+      | "user.message"
+      | "agent.message"
+      | "agent.thinking"
+      | "agent.tool_use"
+      | "agent.tool_result"
+      | "session.status"
+    in?: Array<
+      | "user.message"
+      | "agent.message"
+      | "agent.thinking"
+      | "agent.tool_use"
+      | "agent.tool_result"
+      | "session.status"
+    >
+  }
+}
+
 export type SessionIdFilter = {
   // Filter sessions by id.
   property: "id"
@@ -1992,6 +2536,38 @@ export type SessionNestedFilter =
         | SessionTimestampFilter
       >
     }
+
+export type SessionObjectResponse = {
+  // Always `session`
+  object: "session"
+  id: string
+  agent_id: string
+  title: string
+  // One of: `queued`, `in_progress`, `requires_action`, `completed`, `failed`, `canceled`,
+  // `terminated`
+  status:
+    | "queued"
+    | "in_progress"
+    | "requires_action"
+    | "completed"
+    | "failed"
+    | "canceled"
+    | "terminated"
+  created_at: string
+  updated_at: string
+  required_actions?: Array<SessionRequiredActionResponse>
+  error?: { code: string; message: string; retryable: boolean }
+}
+
+export type SessionRequiredActionResponse = {
+  action_id: string
+  title: string
+  options: Array<{
+    // One of: `approve`, `reject`
+    id: "approve" | "reject"
+    label: string
+  }>
+}
 
 export type SessionStatusFilter = {
   // Filter sessions by status.
@@ -2627,6 +3203,199 @@ type WorkspaceParentForBlockBasedObjectResponse = {
   // Always true for workspace parent.
   workspace: true
 }
+
+export type ThreadObjectResponse = {
+  // Always `thread`
+  object: "thread"
+  id: IdResponse
+  title: string
+  // One of: `pending`, `requires_action`, `completed`, `canceled`, `failed`
+  status: "pending" | "requires_action" | "completed" | "canceled" | "failed"
+  // Date and time when this thread was created.
+  created_time: string
+  // Date and time when this thread was last updated.
+  last_edited_time: string
+  created_by: {
+    // The ID of the actor that created this thread: a bot for an integration-created thread,
+    // a user for one created in the Notion app.
+    id: IdResponse
+    // The creator type. Threads a caller can see because it has access to the agent, such as
+    // a trigger's runs or a teammate's chats, may be created by either a bot or a user.
+    type: "bot" | "user"
+  }
+  agent_version: AgentVersionResponse | null
+  models:
+    | {
+        // Always `auto`
+        type: "auto"
+      }
+    | {
+        // Always `pinned`
+        type: "pinned"
+        // The public model this thread is pinned to (e.g. "claude-sonnet-5-5"), with null for a
+        // pre-release / early-access model. Empty when the thread has no model recorded yet.
+        // Reflects the thread's configuration at creation, so a model changed mid-conversation
+        // is not reflected here.
+        ids: Array<string | null>
+      }
+  error?: string
+  // How this thread started: the type of the trigger that ran it, or "chat".
+  trigger_type?: string
+  // Labels describing how the thread ran (triggered, chat, setup). Null when the caller
+  // lacks edit access to the agent.
+  type_labels?: Array<string> | null
+  // Emails of the users who participated in this thread. Null when the caller lacks edit
+  // access to the agent.
+  chat_user_emails?: Array<string> | null
+  // Types of tool this thread called. Null when the caller lacks edit access to the agent.
+  tool_types?: Array<string> | null
+  // Number of tool calls in this thread. Null when the caller lacks edit access to the
+  // agent.
+  tool_call_count?: number | null
+  // Premium AI credits this thread consumed. Null when the caller lacks edit access to the
+  // agent. Values of 0.01 or more have at most two decimal places, and values below 0.01
+  // have at most two significant figures. Both round down.
+  credits_used?: number | null
+  // Runs completed in this thread. Null when the caller lacks edit access to the agent, or
+  // when the thread predates run tracking.
+  runs_completed?: number | null
+  pending_user_actions?: Array<PendingUserActionResponse>
+}
+
+type PendingUserActionResponse = {
+  id: IdResponse
+  // Always `tool_confirmation`
+  type: "tool_confirmation"
+  title: string
+  requirements: Array<
+    | {
+        // Always `general`
+        type: "general"
+      }
+    | {
+        // Always `manage_workers`
+        type: "manage_workers"
+      }
+    | {
+        // Always `url_safety`
+        type: "url_safety"
+        urls: Array<string>
+        required_by_workspace_policy?: boolean
+      }
+    | {
+        // Always `permission_escalation`
+        type: "permission_escalation"
+        destination_title?: string
+        source_titles?: Array<string>
+      }
+    | {
+        // Always `delete_content`
+        type: "delete_content"
+        page_count: number
+        database_count: number
+        meeting_notes_block_count?: number
+      }
+    | {
+        // Always `connect_integration`
+        type: "connect_integration"
+        integration_type: string
+        integration_name: string
+        handoff_url: string
+      }
+    | {
+        // Always `admin_mode`
+        type: "admin_mode"
+        explanation?: string
+      }
+  >
+  options: Array<
+    | {
+        // Always `approve`
+        id: "approve"
+        label: string
+      }
+    | {
+        // Always `reject`
+        id: "reject"
+        label: string
+      }
+    | {
+        // Always `use_connection`
+        id: "use_connection"
+        label: string
+        input: {
+          // Always `connection_id`
+          type: "connection_id"
+          // Always `true`
+          required: true
+        }
+      }
+  >
+}
+
+export type ThreadMessageObjectResponse = {
+  // Always `thread_message`
+  object: "thread_message"
+  id: IdResponse
+  // One of: `user`, `agent`
+  role: "user" | "agent"
+  content: string
+  // Date and time when this message was created.
+  created_time: string
+  parent: {
+    // The parent type.
+    type: "thread"
+    // The ID of the parent thread.
+    id: IdResponse
+  }
+  attachments?: Array<{
+    name: string
+    content_type: string
+    url: string
+    // The time when the attachment URL will expire.
+    expiry_time?: string
+  }>
+  content_parts?: Array<AgentContentPartResponse>
+  pending_user_actions?: Array<PendingUserActionResponse>
+}
+
+type AgentContentPartResponse =
+  | {
+      // Always `text`
+      type: "text"
+      text: string
+    }
+  | {
+      // Always `thinking`
+      type: "thinking"
+      text: string
+    }
+  | {
+      // Always `tool_call`
+      type: "tool_call"
+      tool_call_id: string | null
+      tool_name: string
+      results?: Array<{
+        id: IdResponse
+        agent_step_id: IdResponse | null
+        tool_call_id: string | null
+        tool_name: string
+        tool_type: string
+        state: string
+        started_at: number
+        finished_at: number | null
+        duration_ms: number | null
+      }>
+    }
+  | {
+      // Always `follow_ups`
+      type: "follow_ups"
+      follow_ups: Array<{ label: string; message: string }>
+    }
+  | {
+      // Always `custom_agent_template_picker`
+      type: "custom_agent_template_picker"
+    }
 
 export type RequestStatusResponse = {
   // Whether the result set is complete or incomplete. `incomplete` means the response does
