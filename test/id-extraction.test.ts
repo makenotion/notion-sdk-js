@@ -50,6 +50,28 @@ describe("ID Extraction Utilities", () => {
       expect(result).toBe("abc123de-f456-7890-1234-5678901234ab")
     })
 
+    it("should extract a hyphenated UUID from a URL path", () => {
+      const uuid = "12345678-1234-1234-1234-123456789abc"
+      expect(extractNotionId(`https://www.notion.so/myworkspace/${uuid}`)).toBe(
+        uuid
+      )
+      expect(
+        extractNotionId(`https://www.notion.so/myworkspace/My-Page-${uuid}?v=1`)
+      ).toBe(uuid)
+    })
+
+    it("should prioritize a hyphenated path ID over query parameters", () => {
+      const url =
+        "https://notion.so/workspace/abc123de-f456-7890-1234-5678901234ab?p=123456781234123412341234567890ab"
+      expect(extractNotionId(url)).toBe("abc123de-f456-7890-1234-5678901234ab")
+    })
+
+    it("should extract a hyphenated UUID from query parameters", () => {
+      const url =
+        "https://notion.so/share?p=abc123de-f456-7890-1234-5678901234ab"
+      expect(extractNotionId(url)).toBe("abc123de-f456-7890-1234-5678901234ab")
+    })
+
     it("should handle already formatted UUIDs", () => {
       const uuid = "12345678-1234-1234-1234-123456789abc"
       expect(extractNotionId(uuid)).toBe("12345678-1234-1234-1234-123456789abc")
