@@ -175,11 +175,15 @@ export class BrowserTokenNotAllowedError extends Error {
  * Throws InvalidPathParameterError if the path contains ".." segments,
  * including URL-encoded variants like %2e%2e, or a raw "?" or "#".
  */
-export function validateRequestPath(path: string): void {
+export function validateRequestPath(rawPath: string): void {
+  // The URL parser strips tab, newline, and CR before resolving dot segments,
+  // so ".\t." must be treated as "..".
+  const path = rawPath.replace(/[\t\n\r]/g, "")
+
   // Check for literal path traversal
   if (path.includes("..")) {
     throw new InvalidPathParameterError(
-      `Request path "${path}" contains path traversal sequence ".."`
+      `Request path "${rawPath}" contains path traversal sequence ".."`
     )
   }
 
@@ -204,7 +208,7 @@ export function validateRequestPath(path: string): void {
     }
     if (decoded.includes("..")) {
       throw new InvalidPathParameterError(
-        `Request path "${path}" contains encoded path traversal sequence`
+        `Request path "${rawPath}" contains encoded path traversal sequence`
       )
     }
   }

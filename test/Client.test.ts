@@ -1342,6 +1342,17 @@ describe("Notion SDK Client", () => {
       expect(mockFetch).not.toHaveBeenCalled()
     })
 
+    it.each([".\t.", ".\n.", ".\r.", "%2e\t."])(
+      "rejects path traversal split by a stripped character (%j)",
+      async block_id => {
+        await expect(notion.blocks.children.list({ block_id })).rejects.toThrow(
+          InvalidPathParameterError
+        )
+
+        expect(mockFetch).not.toHaveBeenCalled()
+      }
+    )
+
     it("rejects URL-encoded path traversal (%2e%2e)", async () => {
       await expect(
         notion.blocks.retrieve({
