@@ -721,14 +721,17 @@ export default class Client {
       return undefined
     }
 
-    // Try parsing as delta-seconds (integer)
-    const seconds = parseInt(retryAfterValue, 10)
-    if (!isNaN(seconds) && seconds >= 0) {
-      return seconds * 1000
+    const value = retryAfterValue.trim()
+    if (/^[0-9]+$/.test(value)) {
+      return Number(value) * 1000
     }
 
-    // Try parsing as HTTP-date
-    const date = Date.parse(retryAfterValue)
+    // HTTP dates start with a weekday. Date.parse can otherwise interpret
+    // invalid delays such as "-5" as a past date and retry immediately.
+    if (!/^[a-z]+[, ]/i.test(value)) {
+      return undefined
+    }
+    const date = Date.parse(value)
     if (!isNaN(date)) {
       const delayMs = date - Date.now()
       return delayMs > 0 ? delayMs : 0

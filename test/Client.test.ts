@@ -1970,23 +1970,28 @@ describe("Notion SDK Client", () => {
       expect(mockFetch).toHaveBeenCalledTimes(2)
     })
 
-    it("ignores negative retry-after values and uses back-off", async () => {
-      setupMockSequence(mockFetch, [
-        { type: "rate_limited", options: { retryAfter: "-5" } },
-        "success",
-      ])
+    it.each(["-5", "0.5", "10seconds"])(
+      "uses back-off for invalid retry-after %s",
+      async retryAfter => {
+        setupMockSequence(mockFetch, [
+          { type: "rate_limited", options: { retryAfter } },
+          "success",
+        ])
 
-      const notion = new Client({
-        fetch: mockFetch,
-        retry: { maxRetries: 1, initialRetryDelayMs: 1000 },
-      })
-      const promise = notion.blocks.retrieve({ block_id: TEST_BLOCK_ID })
+        const notion = new Client({
+          fetch: mockFetch,
+          retry: { maxRetries: 1, initialRetryDelayMs: 1000 },
+        })
+        const promise = notion.blocks.retrieve({ block_id: TEST_BLOCK_ID })
 
-      await jest.advanceTimersByTimeAsync(2000)
-      await promise
-
-      expect(mockFetch).toHaveBeenCalledTimes(2)
-    })
+        // The first jittered back-off is between 500 and 1500 ms.
+        await jest.advanceTimersByTimeAsync(499)
+        expect(mockFetch).toHaveBeenCalledTimes(1)
+        await jest.advanceTimersByTimeAsync(1001)
+        expect(mockFetch).toHaveBeenCalledTimes(2)
+        await promise
+      }
+    )
 
     it("caps retry delay at maxRetryDelayMs", async () => {
       setupMockSequence(mockFetch, [
