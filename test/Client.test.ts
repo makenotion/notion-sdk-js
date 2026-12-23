@@ -592,6 +592,22 @@ describe("Notion SDK Client", () => {
       expect(formData["file"].size).toEqual(4)
     })
 
+    it("preserves the File name when no filename override is provided", async () => {
+      const file = new File(["test"], "test.txt", { type: "text/plain" })
+      await notion.fileUploads.send({
+        file_upload_id: "62af0fc3-efaa-4c48-bf2a-7d6ce510fa59",
+        file: { data: file },
+      })
+
+      const body = mockFetch.mock.calls[0]?.[1]?.body
+      assert(body instanceof FormData)
+      const sentFile = body.get("file")
+      assert(sentFile instanceof File)
+      expect(sentFile.name).toBe("test.txt")
+      expect(sentFile.type).toBe("text/plain")
+      expect(await sentFile.text()).toBe("test")
+    })
+
     it("calls create meeting note API", async () => {
       await notion.blocks.meetingNotes.create({
         source: {
