@@ -502,21 +502,25 @@ export function extractNotionId(urlOrId: string): string | null {
   // Extract from URL - prioritize path over query parameters
   // This prevents extracting view IDs when database IDs are in the path
   // The title slug is optional: Notion also copies links with a bare ID path.
-  const pathMatch = trimmed.match(/\/(?:[^/?#]*-)?([0-9a-f]{32})(?:[/?#]|$)/i)
+  const idPattern =
+    "[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+  const pathMatch = trimmed.match(
+    new RegExp(`\\/(?:[^/?#]*-)?(${idPattern})(?:[/?#]|$)`, "i")
+  )
   if (pathMatch && pathMatch[1]) {
     return formatUuid(pathMatch[1])
   }
 
   // Fallback to query parameters if no path ID found
   const queryMatch = trimmed.match(
-    /[?&](?:p|page_id|database_id)=([0-9a-f]{32})/i
+    new RegExp(`[?&](?:p|page_id|database_id)=(${idPattern})`, "i")
   )
   if (queryMatch && queryMatch[1]) {
     return formatUuid(queryMatch[1])
   }
 
   // Last resort: any 32-char hex string in the URL
-  const anyMatch = trimmed.match(/([0-9a-f]{32})/i)
+  const anyMatch = trimmed.match(new RegExp(`(${idPattern})`, "i"))
   if (anyMatch && anyMatch[1]) {
     return formatUuid(anyMatch[1])
   }
@@ -530,7 +534,7 @@ export function extractNotionId(urlOrId: string): string | null {
  * @returns UUID with hyphens in standard format
  */
 function formatUuid(compactId: string): string {
-  const clean = compactId.toLowerCase()
+  const clean = compactId.replace(/-/g, "").toLowerCase()
   return `${clean.slice(0, 8)}-${clean.slice(8, 12)}-${clean.slice(
     12,
     16
