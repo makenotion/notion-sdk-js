@@ -178,6 +178,20 @@ function isBrowserEnvironment(): boolean {
   )
 }
 
+/**
+ * Decodes a percent-encoded array query value, so a caller passing an
+ * already-encoded value does not get it encoded twice. A value that is not
+ * valid percent-encoding (for example a property name such as "Discount %")
+ * is returned as-is for `URLSearchParams` to encode, instead of throwing.
+ */
+function decodeQueryParamValue(value: string): string {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
 export type RequestParameters = {
   path: string
   method: Method
@@ -406,7 +420,7 @@ export default class Client {
         if (value !== undefined && value !== null) {
           if (Array.isArray(value)) {
             for (const val of value) {
-              url.searchParams.append(key, decodeURIComponent(val))
+              url.searchParams.append(key, decodeQueryParamValue(val))
             }
           } else {
             url.searchParams.append(key, String(value))

@@ -2205,6 +2205,20 @@ describe("Notion SDK Client", () => {
       expect(url).toContain("filter=database")
     })
 
+    it("handles array query parameters containing a bare percent sign", async () => {
+      const notion = new Client({ fetch: mockFetch })
+
+      await notion.request({
+        path: "search",
+        method: "post",
+        query: { filter_properties: ["Discount %", "title"] },
+      })
+
+      const url = mockFetch.mock.calls[0]?.[0] as string
+      expect(url).toContain("filter_properties=Discount+%25")
+      expect(url).toContain("filter_properties=title")
+    })
+
     it("sends URLSearchParams query parameters", async () => {
       const notion = new Client({ fetch: mockFetch })
 
