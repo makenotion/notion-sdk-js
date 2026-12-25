@@ -2178,6 +2178,18 @@ describe("Notion SDK Client", () => {
       expect(url).not.toContain("?")
     })
 
+    it("does not double the slash when baseUrl ends with one", async () => {
+      const notion = new Client({
+        baseUrl: "https://proxy.example.com/notion/",
+        fetch: mockFetch,
+      })
+
+      await notion.request({ path: "blocks/123", method: "get" })
+
+      const url = mockFetch.mock.calls[0]?.[0] as string
+      expect(url).toBe("https://proxy.example.com/notion/v1/blocks/123")
+    })
+
     it("handles single query parameters", async () => {
       const notion = new Client({ fetch: mockFetch })
 

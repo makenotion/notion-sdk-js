@@ -232,7 +232,10 @@ export default class Client {
     this.#auth = options?.auth
     this.#logLevel = options?.logLevel ?? LogLevel.WARN
     this.#logger = options?.logger ?? makeConsoleLogger(PACKAGE_NAME)
-    this.#prefixUrl = `${options?.baseUrl ?? DEFAULT_BASE_URL}/v1/`
+    // A proxy baseUrl is often copied with a trailing slash; keeping it
+    // would put a double slash before "v1" in every request URL.
+    const baseUrl = (options?.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "")
+    this.#prefixUrl = `${baseUrl}/v1/`
     this.#timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS
     this.#notionVersion = options?.notionVersion ?? Client.defaultNotionVersion
     this.#fetch = options?.fetch ?? fetch.bind(globalThis)
