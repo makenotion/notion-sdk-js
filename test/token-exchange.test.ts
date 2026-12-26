@@ -129,6 +129,35 @@ describe("oauth.exchangeToken", () => {
     expect(first.jti).not.toEqual(second.jti)
   })
 
+  it("signs a new client assertion when it retries", async () => {
+    const { pem } = await generateEcKey("P-256")
+    mockFetch.mockResolvedValueOnce(mockResponse("service_overload"))
+    const notion = new Client({
+      fetch: mockFetch,
+      retry: { maxRetries: 1, initialRetryDelayMs: 0 },
+    })
+
+    await notion.oauth.exchangeToken({
+      client_id: CLIENT_ID,
+      private_key: pem,
+      subject_token: "ntn_current_token",
+    })
+
+    expect(mockFetch).toHaveBeenCalledTimes(2)
+    const { client_assertion: first, ...firstBody } = sentRequest(
+      mockFetch,
+      0
+    ).body
+    const { client_assertion: second, ...secondBody } = sentRequest(
+      mockFetch,
+      1
+    ).body
+    expect(decodeAssertion(second).claims.jti).not.toEqual(
+      decodeAssertion(first).claims.jti
+    )
+    expect(secondBody).toEqual(firstBody)
+  })
+
   it("explains how to convert a SEC 1 key to PKCS #8", async () => {
     const notion = new Client({ fetch: mockFetch })
 
