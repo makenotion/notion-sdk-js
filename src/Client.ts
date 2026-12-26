@@ -269,10 +269,15 @@ export default class Client {
   /**
    * Sends a request. `omitAuthorization` leaves out the Authorization header,
    * even the client's own token, for requests that authenticate in the body.
+   * `perAttemptBody` returns body params to rebuild for each attempt, for
+   * values that can't be sent twice.
    */
   private async sendRequest<ResponseBody extends object>(
     args: RequestParameters,
-    options: { omitAuthorization: boolean }
+    options: {
+      omitAuthorization: boolean
+      perAttemptBody?: () => Promise<Record<string, unknown>>
+    }
   ): Promise<ResponseBody> {
     const { path, method, query, body, formDataParams, auth } = args
 
@@ -300,7 +305,15 @@ export default class Client {
         headers,
         body: bodyAsJsonString ?? formData,
       },
-      request => this.executeSingleRequest<ResponseBody>(request)
+      async request => {
+        if (options.perAttemptBody) {
+          request.body = this.serializeBody({
+            ...body,
+            ...(await options.perAttemptBody()),
+          })
+        }
+        return this.executeSingleRequest<ResponseBody>(request)
+      }
     )
   }
 
@@ -1130,12 +1143,7 @@ export default class Client {
       // The private key and token are as secret as a client secret.
       this.assertTokenAllowedHere()
       const path = oauthToken.path()
-      const client_assertion = await createClientAssertion({
-        clientId: args.client_id,
-        privateKey: args.private_key,
-        keyId: args.key_id,
-        audience: this.buildRequestUrl(path, undefined).toString(),
-      })
+      const audience = this.buildRequestUrl(path, undefined).toString()
       return this.sendRequest<OauthExchangeTokenResponse>(
         {
           path,
@@ -1145,12 +1153,22 @@ export default class Client {
             subject_token: args.subject_token,
             subject_token_type: ACCESS_TOKEN_TYPE,
             client_assertion_type: JWT_BEARER_ASSERTION_TYPE,
-            client_assertion,
           },
         },
-        // A token from the client's `auth` option would be a second way to
-        // authenticate, and the server rejects a request that uses two.
-        { omitAuthorization: true }
+        {
+          // A token from the client's `auth` option would be a second way to
+          // authenticate, and the server rejects a request that uses two.
+          omitAuthorization: true,
+          // The server rejects a reused assertion, so a retry needs a new one.
+          perAttemptBody: async () => ({
+            client_assertion: await createClientAssertion({
+              clientId: args.client_id,
+              privateKey: args.private_key,
+              keyId: args.key_id,
+              audience,
+            }),
+          }),
+        }
       )
     },
     /**
