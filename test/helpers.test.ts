@@ -8,6 +8,7 @@ import {
   isFullPage,
   isFullPageOrDataSource,
   isFullUser,
+  isFullView,
   iterateAllDataSourceRows,
   iterateDataSourceTemplates,
   iteratePaginatedAPI,
@@ -17,12 +18,14 @@ import type {
   BlockObjectResponse,
   DatabaseObjectResponse,
   DataSourceObjectResponse,
+  DataSourceViewObjectResponse,
   GroupObjectResponse,
   PageObjectResponse,
   PeoplePropertyItemObjectResponse,
   PartialBlockObjectResponse,
   PartialDatabaseObjectResponse,
   PartialDataSourceObjectResponse,
+  PartialDataSourceViewObjectResponse,
   PartialPageObjectResponse,
   PartialUserObjectResponse,
   UserObjectResponse,
@@ -801,6 +804,30 @@ describe("Notion API helpers", () => {
           people: group,
         }
         expect(isFullUser(item.people)).toBe(false)
+      })
+    })
+
+    describe(isFullView, () => {
+      const partialView: PartialDataSourceViewObjectResponse = {
+        object: "view",
+        id: "view-id",
+        parent: { type: "database_id", database_id: "database-id" },
+        type: "table",
+      }
+      const fullView: DataSourceViewObjectResponse = {
+        ...partialView,
+        name: "All tasks",
+        created_time: timestamp,
+        last_edited_time: timestamp,
+        url: "https://www.notion.so/database-id?v=view-id",
+      }
+
+      it("Returns true for a full view", () => {
+        expect(isFullView(fullView)).toBe(true)
+      })
+
+      it("Returns false for a partial view", () => {
+        expect(isFullView(partialView)).toBe(false)
       })
     })
   })

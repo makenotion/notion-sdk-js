@@ -430,7 +430,7 @@ export function isFullComment(
 export function isFullView(
   response: DataSourceViewObjectResponse | PartialDataSourceViewObjectResponse
 ): response is DataSourceViewObjectResponse {
-  return "type" in response
+  return "url" in response
 }
 
 /**
