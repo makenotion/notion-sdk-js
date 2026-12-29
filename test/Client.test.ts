@@ -592,6 +592,55 @@ describe("Notion SDK Client", () => {
       expect(formData["file"].size).toEqual(4)
     })
 
+    it.each([
+      {
+        kind: "a named File",
+        file: { data: new File(["test"], "test.txt", { type: "text/plain" }) },
+        filename: "test.txt",
+        contentType: "text/plain",
+      },
+      {
+        kind: "a renamed File",
+        file: {
+          data: new File(["test"], "test.txt", { type: "text/plain" }),
+          filename: "upload.txt",
+        },
+        filename: "upload.txt",
+        contentType: "text/plain",
+      },
+      {
+        kind: "an unnamed Blob",
+        file: { data: new Blob(["test"], { type: "text/plain" }) },
+        filename: "blob",
+        contentType: "text/plain",
+      },
+      {
+        kind: "unnamed text",
+        file: { data: "test" },
+        filename: "blob",
+        contentType: "application/octet-stream",
+      },
+    ])(
+      "sends the expected multipart filename for $kind",
+      async ({ file, filename, contentType }) => {
+        await notion.fileUploads.send({
+          file_upload_id: "62af0fc3-efaa-4c48-bf2a-7d6ce510fa59",
+          file,
+          part_number: "2",
+        })
+
+        const call = mockFetch.mock.calls[0]
+        assert(call)
+        const body = await new Request(...call).formData()
+        const sentFile = body.get("file")
+        assert(sentFile instanceof File)
+        expect(sentFile.name).toBe(filename)
+        expect(sentFile.type).toBe(contentType)
+        expect(await sentFile.text()).toBe("test")
+        expect(body.get("part_number")).toBe("2")
+      }
+    )
+
     it("calls create meeting note API", async () => {
       await notion.blocks.meetingNotes.create({
         source: {
