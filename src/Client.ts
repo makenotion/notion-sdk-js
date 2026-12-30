@@ -1279,16 +1279,18 @@ function takeSseFrames(args: { content: string; complete: boolean }): {
   remaining: string
 } {
   const frames: SseFrame[] = []
-  let remaining = args.content.replace(/\r\n/g, "\n")
+  let remaining = args.content
 
-  let boundary = remaining.indexOf("\n\n")
-  while (boundary !== -1) {
-    const frame = parseSseFrame(remaining.slice(0, boundary))
+  // A blank line ends a frame. Never count the two halves of CRLF as separate lines.
+  const separator = /(?:\r\n|\r(?!\n)|\n){2}/
+  let boundary = separator.exec(remaining)
+  while (boundary !== null) {
+    const frame = parseSseFrame(remaining.slice(0, boundary.index))
     if (frame !== undefined) {
       frames.push(frame)
     }
-    remaining = remaining.slice(boundary + 2)
-    boundary = remaining.indexOf("\n\n")
+    remaining = remaining.slice(boundary.index + boundary[0].length)
+    boundary = separator.exec(remaining)
   }
 
   if (args.complete && remaining !== "") {
@@ -1306,7 +1308,7 @@ function parseSseFrame(content: string): SseFrame | undefined {
   let eventName: string | undefined
   const dataLines: string[] = []
 
-  for (const line of content.split("\n")) {
+  for (const line of content.split(/\r\n?|\n/)) {
     if (line.startsWith(":")) {
       continue
     }
