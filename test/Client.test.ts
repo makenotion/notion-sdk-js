@@ -1076,6 +1076,33 @@ describe("Notion SDK Client", () => {
       )
     })
 
+    it("reads CR-delimited frames and split CRLF lines", async () => {
+      const encoder = new TextEncoder()
+      const end = {
+        type: "stream.end",
+        session_id: sessionId,
+        status: "completed",
+      }
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(
+            encoder.encode(": keep-alive\r\revent: stream.end\r")
+          )
+          controller.enqueue(
+            encoder.encode(`\ndata: ${JSON.stringify(end)}\r\r`)
+          )
+          controller.close()
+        },
+      })
+      mockFetch.mockResolvedValue(new Response(body))
+
+      const events: UpdateSessionStreamResponse[] = []
+      for await (const event of notion.sessions.stream({ message: "hello" })) {
+        events.push(event)
+      }
+      expect(events).toEqual([end])
+    })
+
     it("types streamed tool lifecycle events without tool payloads", async () => {
       mockFetch.mockResolvedValue(
         new Response(
