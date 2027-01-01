@@ -1261,7 +1261,7 @@ export default class Client {
 }
 
 type SseFrame = {
-  eventName: string
+  eventName: string | undefined
   data: string
 }
 
@@ -1330,14 +1330,16 @@ function parseSseFrame(content: string): SseFrame | undefined {
   if (dataLines.length === 0) {
     return undefined
   }
-  if (eventName === undefined) {
-    throw new Error("Session stream event is missing its SSE event name.")
-  }
 
   return { eventName, data: dataLines.join("\n") }
 }
 
 function parseSessionStreamEvent(frame: SseFrame): UpdateSessionStreamResponse {
+  // Validate in delivery order so a later frame cannot discard earlier events in the same chunk.
+  if (frame.eventName === undefined) {
+    throw new Error("Session stream event is missing its SSE event name.")
+  }
+
   const event: UpdateSessionStreamResponse = JSON.parse(frame.data)
   if (
     typeof event !== "object" ||
