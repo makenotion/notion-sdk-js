@@ -1076,6 +1076,36 @@ describe("Notion SDK Client", () => {
       )
     })
 
+    it.each(["together", "separately"])(
+      "yields valid events before a nameless frame when received %s",
+      async grouping => {
+        const valid =
+          'event: event.committed\ndata: {"type":"event.committed","event":{"object":"session_event","id":"event-1","session_id":"11111111-1111-1111-1111-111111111111","sequence":1,"created_at":"2026-08-15T03:36:28.649Z","type":"user.message","content":[]}}\n\n'
+        const nameless = 'data: {"type":"stream.end"}\n\n'
+        const chunks =
+          grouping === "together" ? [valid + nameless] : [valid, nameless]
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            for (const chunk of chunks) {
+              controller.enqueue(new TextEncoder().encode(chunk))
+            }
+            controller.close()
+          },
+        })
+        mockFetch.mockResolvedValue(new Response(body))
+
+        const stream = notion.sessions.stream({ message: "hello" })
+        const events = stream[Symbol.asyncIterator]()
+        await expect(events.next()).resolves.toMatchObject({
+          done: false,
+          value: { type: "event.committed" },
+        })
+        await expect(events.next()).rejects.toThrow(
+          "Session stream event is missing its SSE event name."
+        )
+      }
+    )
+
     it("types streamed tool lifecycle events without tool payloads", async () => {
       mockFetch.mockResolvedValue(
         new Response(
